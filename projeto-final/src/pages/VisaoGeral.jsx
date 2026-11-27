@@ -1,6 +1,54 @@
+import { useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import './VisaoGeral.css';
 
+const movimentacoesIniciais = [
+  {
+    id: 1,
+    livro: 'A hora da estrela',
+    usuario: 'Ana Beatriz Santos',
+    tipo: 'Devolução',
+    data: '18 jun, 09:42',
+    responsavel: 'Helena Martins',
+  },
+  {
+    id: 2,
+    livro: 'Torto arado',
+    usuario: 'Mariana Costa',
+    tipo: 'Empréstimo',
+    data: '18 jun, 09:18',
+    responsavel: 'Helena Martins',
+  },
+  {
+    id: 3,
+    livro: 'Dom Casmurro',
+    usuario: 'Lucas Oliveira',
+    tipo: 'Empréstimo',
+    data: '17 jun, 17:05',
+    responsavel: 'Helena Martins',
+  },
+  {
+    id: 4,
+    livro: 'O Pequeno Príncipe',
+    usuario: 'Beatriz Lima',
+    tipo: 'Devolução',
+    data: '17 jun, 15:30',
+    responsavel: 'Helena Martins',
+  },
+];
+
 export function VisaoGeral() {
+  const navigate = useNavigate();
+  const [pagina, setPagina] = useState(1);
+  const itensPorPagina = 2;
+
+  const totalPaginas = Math.ceil(movimentacoesIniciais.length / itensPorPagina);
+  const indiceInicial = (pagina - 1) * itensPorPagina;
+  const registrosVisiveis = movimentacoesIniciais.slice(
+    indiceInicial,
+    indiceInicial + itensPorPagina
+  );
+
   return (
     <div className="visao-geral">
       {/* Cabeçalho da página */}
@@ -11,7 +59,12 @@ export function VisaoGeral() {
             Quarta-feira, 18 de junho de 2025 · Veja como está sua biblioteca.
           </p>
         </div>
-        <button className="btn-primary">+ Novo empréstimo</button>
+        <button
+          className="btn-primary"
+          onClick={() => navigate('/emprestimos')}
+        >
+          + Novo empréstimo
+        </button>
       </div>
 
       {/* 4 Cards de Métricas */}
@@ -65,18 +118,15 @@ export function VisaoGeral() {
                 </linearGradient>
               </defs>
 
-              {/* Linhas horizontais de grade */}
               <line x1="20" y1="30" x2="580" y2="30" stroke="#f1f5f9" strokeWidth="1" />
               <line x1="20" y1="75" x2="580" y2="75" stroke="#f1f5f9" strokeWidth="1" />
               <line x1="20" y1="120" x2="580" y2="120" stroke="#f1f5f9" strokeWidth="1" />
 
-              {/* Área sombreada abaixo da linha roxa */}
               <polygon
                 points="30,118 120,88 210,100 300,52 390,74 480,32 570,48 570,145 30,145"
                 fill="url(#areaGrad)"
               />
 
-              {/* Linha roxa (Empréstimos) */}
               <polyline
                 fill="none"
                 stroke="#4f46e5"
@@ -86,7 +136,6 @@ export function VisaoGeral() {
                 points="30,118 120,88 210,100 300,52 390,74 480,32 570,48"
               />
 
-              {/* Linha verde tracejada (Devoluções) */}
               <polyline
                 fill="none"
                 stroke="#10b981"
@@ -143,14 +192,18 @@ export function VisaoGeral() {
       {/* Banner de Alerta */}
       <div className="alert-banner">
         <span>14 empréstimos precisam de atenção. Envie um lembrete aos leitores.</span>
-        <a href="#" className="alert-link">Ver atrasados →</a>
+        <Link to="/emprestimos" className="alert-link">
+          Ver atrasados →
+        </Link>
       </div>
 
       {/* Últimas Movimentações */}
       <div className="movements-section">
         <div className="section-header">
           <h2 className="section-title">Últimas movimentações</h2>
-          <a href="#" className="section-link">Ver histórico →</a>
+          <Link to="/historico" className="section-link">
+            Ver histórico →
+          </Link>
         </div>
 
         <div className="table-card">
@@ -164,33 +217,38 @@ export function VisaoGeral() {
               </tr>
             </thead>
             <tbody>
-              <tr>
-                <td>
-                  <div className="book-title">A hora da estrela</div>
-                  <div className="book-user">Ana Beatriz Santos</div>
-                </td>
-                <td>Devolução</td>
-                <td>18 jun, 09:42</td>
-                <td><span className="resp-link">Helena Martins</span></td>
-              </tr>
-              <tr>
-                <td>
-                  <div className="book-title">Torto arado</div>
-                  <div className="book-user">Mariana Costa</div>
-                </td>
-                <td>Empréstimo</td>
-                <td>18 jun, 09:18</td>
-                <td><span className="resp-link">Helena Martins</span></td>
-              </tr>
+              {registrosVisiveis.map((item) => (
+                <tr key={item.id}>
+                  <td>
+                    <div className="book-title">{item.livro}</div>
+                    <div className="book-user">{item.usuario}</div>
+                  </td>
+                  <td>{item.tipo}</td>
+                  <td>{item.data}</td>
+                  <td>
+                    <span className="resp-link">{item.responsavel}</span>
+                  </td>
+                </tr>
+              ))}
             </tbody>
           </table>
 
           <div className="table-footer">
-            <span>Exibindo 2 registros</span>
+            <span>Exibindo {registrosVisiveis.length} registros</span>
             <div className="pagination">
-              <button disabled>&lt;</button>
-              <span className="page-num">1</span>
-              <button disabled>&gt;</button>
+              <button
+                onClick={() => setPagina((p) => Math.max(1, p - 1))}
+                disabled={pagina === 1}
+              >
+                &lt;
+              </button>
+              <span className="page-num">{pagina}</span>
+              <button
+                onClick={() => setPagina((p) => Math.min(totalPaginas, p + 1))}
+                disabled={pagina === totalPaginas}
+              >
+                &gt;
+              </button>
             </div>
           </div>
         </div>

@@ -1,3 +1,4 @@
+import { NavLink } from 'react-router-dom';
 import './Sidebar.css';
 
 export function Sidebar() {
@@ -15,35 +16,35 @@ export function Sidebar() {
         </div>
 
         <nav className="sidebar-nav">
-          <a href="#" className="nav-item active">
+          <NavLink to="/visao-geral" className={({ isActive }) => isActive ? 'nav-item active' : 'nav-item'}>
             <span>Visão geral</span>
-          </a>
-          <a href="#" className="nav-item">
+          </NavLink>
+          <NavLink to="/acervo" className={({ isActive }) => isActive ? 'nav-item active' : 'nav-item'}>
             <span>Acervo</span>
-          </a>
-          <a href="#" className="nav-item">
+          </NavLink>
+          <NavLink to="/usuarios" className={({ isActive }) => isActive ? 'nav-item active' : 'nav-item'}>
             <span>Usuários</span>
-          </a>
-          <a href="#" className="nav-item">
+          </NavLink>
+          <NavLink to="/emprestimos" className={({ isActive }) => isActive ? 'nav-item active' : 'nav-item'}>
             <span>Empréstimos</span>
-          </a>
-          <a href="#" className="nav-item">
+          </NavLink>
+          <NavLink to="/historico" className={({ isActive }) => isActive ? 'nav-item active' : 'nav-item'}>
             <span>Histórico</span>
-          </a>
-          <a href="#" className="nav-item">
+          </NavLink>
+          <NavLink to="/notificacoes" className={({ isActive }) => isActive ? 'nav-item active' : 'nav-item'}>
             <span>Notificações</span>
             <span className="badge">3</span>
-          </a>
+          </NavLink>
         </nav>
       </div>
 
       <div className="sidebar-bottom">
-        <a href="#" className="nav-item">
+        <NavLink to="/ajuda" className={({ isActive }) => isActive ? 'nav-item active' : 'nav-item'}>
           <span>Central de ajuda</span>
-        </a>
-        <a href="#" className="nav-item">
+        </NavLink>
+        <NavLink to="/" className="nav-item">
           <span>Sair da conta</span>
-        </a>
+        </NavLink>
         <p className="version">BiblioTech © 2025 · v1.0</p>
       </div>
     </aside>
