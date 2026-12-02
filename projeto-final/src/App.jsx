@@ -4,6 +4,7 @@ import { Header } from './components/Header';
 import { VisaoGeral } from './pages/VisaoGeral';
 import { Acervo } from './pages/Acervo';
 import { Login } from './pages/Login';
+import { Usuarios } from './pages/Usuarios';
 
 const titulosRotas = {
   '/visao-geral': 'Visão geral',
@@ -38,7 +39,7 @@ function LayoutPrincipal() {
           <Routes>
             <Route path="/visao-geral" element={<VisaoGeral />} />
             <Route path="/acervo" element={<Acervo />} />
-            <Route path="/usuarios" element={<h2>Tela de Usuários (em construção)</h2>} />
+            <Route path="/usuarios" element={<Usuarios />} />
             <Route path="/emprestimos" element={<h2>Tela de Empréstimos (em construção)</h2>} />
             <Route path="/historico" element={<h2>Tela de Histórico (em construção)</h2>} />
             <Route path="/notificacoes" element={<h2>Tela de Notificações (em construção)</h2>} />
