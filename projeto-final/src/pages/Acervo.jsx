@@ -1,104 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useBiblioteca } from './Biblioteca';
 import './Acervo.css';
-
-const livrosIniciais = [
-  {
-    id: 'LIT-001',
-    titulo: 'Dom Casmurro',
-    autor: 'Machado de Assis',
-    isbn: '9788535914849',
-    categoria: 'Romance',
-    editora: 'Companhia das Letras',
-    ano: '2016',
-    localizacao: 'Estante A - Prateleira 03',
-    descricao:
-      'Um dos grandes clássicos da literatura brasileira, narrado por Bento Santiago, que revisita sua juventude e sua relação com Capitu.',
-    status: 'Emprestado',
-    emprestimoAtual: {
-      leitor: 'Mariana Costa',
-      retirada: '18 jun 2025',
-      devolucao: '25 jun 2025',
-    },
-  },
-  {
-    id: 'LIT-014',
-    titulo: 'A hora da estrela',
-    autor: 'Clarice Lispector',
-    isbn: '9788532508126',
-    categoria: 'Romance',
-    editora: 'Rocco',
-    ano: '2017',
-    localizacao: 'Estante A - Prateleira 05',
-    descricao:
-      'A história de Macabéa, uma jovem datilógrafa alagoana vivendo no Rio de Janeiro, narrada por Rodrigo S.M.',
-    status: 'Disponível',
-    emprestimoAtual: null,
-  },
-  {
-    id: 'LIT-029',
-    titulo: 'Torto arado',
-    autor: 'Itamar Vieira Junior',
-    isbn: '9786580309313',
-    categoria: 'Ficção brasileira',
-    editora: 'Todavia',
-    ano: '2019',
-    localizacao: 'Estante B - Prateleira 02',
-    descricao:
-      'Nas profundezas do sertão baiano, as irmãs Bibiana e Belonísia encontram uma velha e misteriosa faca na mala guardada sob a cama da avó.',
-    status: 'Emprestado',
-    emprestimoAtual: {
-      leitor: 'Mariana Costa',
-      retirada: '18 jun 2025',
-      devolucao: '25 jun 2025',
-    },
-  },
-  {
-    id: 'LIT-042',
-    titulo: 'O avesso da pele',
-    autor: 'Jeferson Tenório',
-    isbn: '9788535933390',
-    categoria: 'Romance',
-    editora: 'Companhia das Letras',
-    ano: '2020',
-    localizacao: 'Estante A - Prateleira 03',
-    descricao: 'Clássico da literatura brasileira.',
-    status: 'Disponível',
-    emprestimoAtual: null,
-  },
-  {
-    id: 'LIT-058',
-    titulo: 'Quarto de despejo',
-    autor: 'Carolina Maria de Jesus',
-    isbn: '9788508171279',
-    categoria: 'Biografia',
-    editora: 'Ática',
-    ano: '2014',
-    localizacao: 'Estante C - Prateleira 01',
-    descricao:
-      'Diário da catadora de papel Carolina Maria de Jesus, retratando o cotidiano na favela do Canindé, em São Paulo.',
-    status: 'Atrasado',
-    emprestimoAtual: {
-      leitor: 'Lucas Oliveira',
-      retirada: '02 jun 2025',
-      devolucao: '12 jun 2025',
-    },
-  },
-  {
-    id: 'LIT-073',
-    titulo: 'Capitães da Areia',
-    autor: 'Jorge Amado',
-    isbn: '9788535914061',
-    categoria: 'Romance',
-    editora: 'Companhia das Letras',
-    ano: '2009',
-    localizacao: 'Estante A - Prateleira 04',
-    descricao:
-      'A vida de um grupo de meninos abandonados que crescem nas ruas de Salvador.',
-    status: 'Disponível',
-    emprestimoAtual: null,
-  },
-];
 
 const formVazio = {
   id: 'LIT-1285',
@@ -114,8 +17,8 @@ const formVazio = {
 
 export function Acervo() {
   const navigate = useNavigate();
+  const { livros, setLivros, registrarDevolucao } = useBiblioteca();
 
-  const [livros, setLivros] = useState(livrosIniciais);
   const [abaAtiva, setAbaAtiva] = useState('Todos');
   const [busca, setBusca] = useState('');
   const [categoriaFiltro, setCategoriaFiltro] = useState('Todas as categorias');
@@ -180,15 +83,12 @@ export function Acervo() {
 
   const handleRegistrarDevolucao = () => {
     if (!livroSelecionado) return;
-    const atualizado = {
+    registrarDevolucao(livroSelecionado.id);
+    setLivroSelecionado({
       ...livroSelecionado,
       status: 'Disponível',
       emprestimoAtual: null,
-    };
-    setLivros((prev) =>
-      prev.map((item) => (item.id === atualizado.id ? atualizado : item))
-    );
-    setLivroSelecionado(atualizado);
+    });
   };
 
   const handleExcluirLivro = () => {
@@ -198,7 +98,7 @@ export function Acervo() {
     setTela('lista');
   };
 
-  // 1. TELA: NOVO LIVRO / EDITAR LIVRO (Imagem 1 - Esquerda)
+  // 1. TELA: NOVO LIVRO / EDITAR LIVRO
   if (tela === 'novo' || tela === 'editar') {
     const ehEdicao = tela === 'editar';
     return (
@@ -376,7 +276,7 @@ export function Acervo() {
     );
   }
 
-  // 2. TELA: TUDO CERTO / LIVRO SALVO COM SUCESSO (Imagem 1 - Direita)
+  // 2. TELA: TUDO CERTO / LIVRO SALVO COM SUCESSO
   if (tela === 'salvo') {
     return (
       <div className="acervo-page">
@@ -427,7 +327,7 @@ export function Acervo() {
     );
   }
 
-  // 3. TELA: DETALHES DO EXEMPLAR (Imagem 2 - Dom Casmurro)
+  // 3. TELA: DETALHES DO EXEMPLAR
   if (tela === 'detalhes' && livroSelecionado) {
     const statusClass =
       livroSelecionado.status === 'Disponível'
