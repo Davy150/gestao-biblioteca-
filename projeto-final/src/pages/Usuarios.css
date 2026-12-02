@@ -1,0 +1,183 @@
+.usuarios-page {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.btn-voltar-link {
+  background: none;
+  border: none;
+  padding: 0;
+  color: #4f46e5;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  margin-bottom: 12px;
+  display: inline-block;
+}
+
+.btn-voltar-link:hover {
+  text-decoration: underline;
+}
+
+.usuarios-title {
+  font-size: 24px;
+  font-weight: 700;
+  color: #111827;
+}
+
+.usuarios-subtitle {
+  font-size: 14px;
+  color: #6b7280;
+  margin-top: 4px;
+}
+
+/* Card do Formulário */
+.usuarios-form-card {
+  background-color: #ffffff;
+  border: 1px solid #eef0f4;
+  border-radius: 12px;
+  padding: 28px;
+}
+
+.card-section-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: #111827;
+}
+
+.card-section-subtitle {
+  font-size: 12px;
+  color: #6b7280;
+  margin-top: 4px;
+  margin-bottom: 24px;
+}
+
+.usuarios-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px 24px;
+}
+
+.campo-grupo {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.campo-grupo label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #374151;
+}
+
+.campo-grupo input,
+.campo-grupo select {
+  padding: 11px 14px;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  font-size: 14px;
+  color: #6b7280;
+  background-color: #ffffff;
+  outline: none;
+  transition: border-color 0.2s, color 0.2s;
+}
+
+.campo-grupo input:focus,
+.campo-grupo select:focus {
+  border-color: #4f46e5;
+  color: #111827;
+}
+
+.campo-ajuda {
+  font-size: 11px;
+  color: #9ca3af;
+}
+
+.usuarios-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.btn-primario {
+  background-color: #4f46e5;
+  color: #ffffff;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.btn-primario:hover {
+  background-color: #4338ca;
+}
+
+.btn-secundario {
+  background-color: #ffffff;
+  color: #374151;
+  border: 1px solid #e5e7eb;
+  padding: 10px 20px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.btn-secundario:hover {
+  background-color: #f9fafb;
+}
+
+/* Tela de Sucesso ("Tudo certo") */
+.sucesso-card {
+  background-color: #ffffff;
+  border: 1px solid #eef0f4;
+  border-radius: 12px;
+  min-height: 380px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 40px 24px;
+}
+
+.sucesso-icon {
+  margin-bottom: 16px;
+}
+
+.sucesso-titulo {
+  font-size: 22px;
+  font-weight: 700;
+  color: #111827;
+  margin-bottom: 8px;
+}
+
+.sucesso-descricao {
+  font-size: 14px;
+  color: #6b7280;
+  margin-bottom: 24px;
+}
+
+.sucesso-acoes {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.sucesso-acoes .btn-primario,
+.sucesso-acoes .btn-secundario {
+  min-width: 170px;
+}
+
+@media (max-width: 768px) {
+  .usuarios-grid {
+    grid-template-columns: 1fr;
+  }
+}
