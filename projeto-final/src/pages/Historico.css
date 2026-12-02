@@ -1,0 +1,139 @@
+.historico-page {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.historico-title {
+  font-size: 24px;
+  font-weight: 700;
+  color: #111827;
+}
+
+.historico-subtitle {
+  font-size: 14px;
+  color: #6b7280;
+  margin-top: 4px;
+}
+
+/* Busca e Filtros */
+.historico-filters {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.historico-search-box {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background-color: #ffffff;
+  border: 1px solid #eef0f4;
+  border-radius: 8px;
+  padding: 10px 14px;
+}
+
+.historico-search-box input {
+  border: none;
+  outline: none;
+  width: 100%;
+  font-size: 14px;
+  color: #111827;
+}
+
+.historico-search-box input::placeholder {
+  color: #9ca3af;
+}
+
+.historico-select {
+  background-color: #ffffff;
+  border: 1px solid #eef0f4;
+  border-radius: 8px;
+  padding: 10px 14px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #111827;
+  cursor: pointer;
+  outline: none;
+}
+
+/* Tabela */
+.historico-table-card {
+  background-color: #ffffff;
+  border: 1px solid #eef0f4;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.historico-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.historico-table th {
+  background-color: #f9fafb;
+  padding: 14px 20px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #6b7280;
+  border-bottom: 1px solid #eef0f4;
+}
+
+.historico-table td {
+  padding: 16px 20px;
+  font-size: 14px;
+  border-bottom: 1px solid #f3f4f6;
+}
+
+.historico-livro {
+  font-weight: 600;
+  color: #111827;
+}
+
+.historico-sub {
+  font-size: 12px;
+  color: #9ca3af;
+  margin-top: 2px;
+}
+
+.historico-texto {
+  color: #4b5563;
+}
+
+.historico-responsavel {
+  color: #4f46e5;
+  font-weight: 600;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.historico-responsavel:hover {
+  text-decoration: underline;
+}
+
+.historico-table-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 20px;
+  font-size: 12px;
+  color: #9ca3af;
+}
+
+.historico-empty {
+  padding: 48px 20px;
+  text-align: center;
+  font-size: 14px;
+  color: #6b7280;
+}
+
+.historico-empty button {
+  background: none;
+  border: none;
+  color: #4f46e5;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: underline;
+}
