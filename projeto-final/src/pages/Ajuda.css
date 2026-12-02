@@ -1,0 +1,195 @@
+.ajuda-page {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.ajuda-page .ajuda-title {
+  font-size: 24px;
+  font-weight: 700;
+  color: #111827;
+}
+
+.ajuda-page .ajuda-subtitle {
+  font-size: 14px;
+  color: #6b7280;
+  margin-top: 4px;
+}
+
+.ajuda-page .ajuda-busca-box {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background-color: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  padding: 12px 16px;
+}
+
+.ajuda-page .ajuda-busca-box input {
+  border: none;
+  outline: none;
+  width: 100%;
+  font-size: 14px;
+  color: #111827;
+}
+
+.ajuda-page .ajuda-atalhos-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+
+.ajuda-page .atalho-card {
+  background-color: #ffffff;
+  border: 1px solid #eef0f4;
+  border-radius: 12px;
+  padding: 20px;
+  cursor: pointer;
+  transition: border-color 0.2s, transform 0.15s;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ajuda-page .atalho-card:hover {
+  border-color: #4f46e5;
+  transform: translateY(-2px);
+}
+
+.ajuda-page .atalho-card strong {
+  font-size: 14px;
+  color: #111827;
+}
+
+.ajuda-page .atalho-card p {
+  font-size: 13px;
+  color: #6b7280;
+  line-height: 1.4;
+}
+
+.ajuda-page .atalho-card span {
+  font-size: 12px;
+  font-weight: 600;
+  color: #4f46e5;
+  margin-top: 6px;
+}
+
+.ajuda-page .ajuda-faq-card {
+  background-color: #ffffff;
+  border: 1px solid #eef0f4;
+  border-radius: 12px;
+  padding: 24px;
+}
+
+.ajuda-page .faq-section-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: #111827;
+  margin-bottom: 16px;
+}
+
+.ajuda-page .faq-lista {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ajuda-page .faq-item {
+  border: 1px solid #eef0f4;
+  border-radius: 10px;
+  padding: 16px 20px;
+  cursor: pointer;
+  transition: background-color 0.15s;
+}
+
+.ajuda-page .faq-item:hover {
+  background-color: #f9fafb;
+}
+
+.ajuda-page .faq-item.aberto {
+  border-color: #c7d2fe;
+  background-color: #fafaff;
+}
+
+.ajuda-page .faq-pergunta-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+}
+
+.ajuda-page .faq-tag {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 600;
+  color: #4f46e5;
+  background-color: #eef2ff;
+  padding: 2px 8px;
+  border-radius: 999px;
+  margin-bottom: 6px;
+}
+
+.ajuda-page .faq-pergunta-row h3 {
+  font-size: 14px;
+  font-weight: 600;
+  color: #111827;
+}
+
+.ajuda-page .faq-seta {
+  font-size: 18px;
+  font-weight: 700;
+  color: #4f46e5;
+}
+
+.ajuda-page .faq-resposta {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid #eef0f4;
+  font-size: 13px;
+  color: #4b5563;
+  line-height: 1.5;
+}
+
+.ajuda-page .faq-vazio {
+  font-size: 13px;
+  color: #6b7280;
+}
+
+.ajuda-page .ajuda-suporte-banner {
+  background-color: #eef2ff;
+  border-radius: 12px;
+  padding: 18px 24px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.ajuda-page .ajuda-suporte-banner strong {
+  display: block;
+  font-size: 14px;
+  color: #1e1b4b;
+}
+
+.ajuda-page .ajuda-suporte-banner p {
+  font-size: 12px;
+  color: #4b5563;
+  margin-top: 2px;
+}
+
+.ajuda-page .suporte-email {
+  font-size: 13px;
+  font-weight: 600;
+  color: #4f46e5;
+  background-color: #ffffff;
+  padding: 8px 14px;
+  border-radius: 8px;
+}
+
+@media (max-width: 900px) {
+  .ajuda-page .ajuda-atalhos-grid {
+    grid-template-columns: 1fr;
+  }
+}

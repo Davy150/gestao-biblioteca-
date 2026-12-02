@@ -7,6 +7,7 @@ import { Login } from './pages/Login';
 import { Usuarios } from './pages/Usuarios';
 import { Emprestimos } from './pages/Emprestimos';
 import { BibliotecaProvider } from './pages/Biblioteca';
+import { Ajuda } from './pages/Ajuda';
 
 const titulosRotas = {
   '/visao-geral': 'Visão geral',
@@ -45,7 +46,7 @@ function LayoutPrincipal() {
             <Route path="/emprestimos" element={<Emprestimos />} />
             <Route path="/historico" element={<h2>Tela de Histórico (em construção)</h2>} />
             <Route path="/notificacoes" element={<h2>Tela de Notificações (em construção)</h2>} />
-            <Route path="/ajuda" element={<h2>Central de Ajuda (em construção)</h2>} />
+            <Route path="/ajuda" element={<Ajuda />} />
             <Route path="*" element={<Navigate to="/visao-geral" replace />} />
           </Routes>
         </main>
