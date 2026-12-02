@@ -1,10 +1,12 @@
-import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, useLocation, Navigate } from 'react-router-dom';
 import { Sidebar } from './components/Sidebar';
 import { Header } from './components/Header';
 import { VisaoGeral } from './pages/VisaoGeral';
 import { Acervo } from './pages/Acervo';
 import { Login } from './pages/Login';
 import { Usuarios } from './pages/Usuarios';
+import { Emprestimos } from './pages/Emprestimos';
+import { BibliotecaProvider } from './pages/Biblioteca';
 
 const titulosRotas = {
   '/visao-geral': 'Visão geral',
@@ -40,10 +42,11 @@ function LayoutPrincipal() {
             <Route path="/visao-geral" element={<VisaoGeral />} />
             <Route path="/acervo" element={<Acervo />} />
             <Route path="/usuarios" element={<Usuarios />} />
-            <Route path="/emprestimos" element={<h2>Tela de Empréstimos (em construção)</h2>} />
+            <Route path="/emprestimos" element={<Emprestimos />} />
             <Route path="/historico" element={<h2>Tela de Histórico (em construção)</h2>} />
             <Route path="/notificacoes" element={<h2>Tela de Notificações (em construção)</h2>} />
             <Route path="/ajuda" element={<h2>Central de Ajuda (em construção)</h2>} />
+            <Route path="*" element={<Navigate to="/visao-geral" replace />} />
           </Routes>
         </main>
       </div>
@@ -53,9 +56,11 @@ function LayoutPrincipal() {
 
 function App() {
   return (
-    <BrowserRouter>
-      <LayoutPrincipal />
-    </BrowserRouter>
+    <BibliotecaProvider>
+      <BrowserRouter>
+        <LayoutPrincipal />
+      </BrowserRouter>
+    </BibliotecaProvider>
   );
 }
 

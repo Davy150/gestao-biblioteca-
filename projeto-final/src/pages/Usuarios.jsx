@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { mascaraCPF, mascaraTelefone, mascaraData } from './mascaras';
 import './Usuarios.css';
 
 const usuariosMock = {
@@ -12,7 +13,7 @@ const usuariosMock = {
     cpf: '***.482.***-**',
     perfil: 'Leitor',
     situacao: 'Ativo',
-    dataCadastro: '12 fev 2024',
+    dataCadastro: '12/02/2024',
     emprestimosAtivos: 0,
   },
   mariana: {
@@ -55,7 +56,13 @@ export function Usuarios() {
 
   const handleChange = (e) => {
     const { name, value } = e.target;
-    setFormData((prev) => ({ ...prev, [name]: value }));
+    let valorFormatado = value;
+
+    if (name === 'telefone') valorFormatado = mascaraTelefone(value);
+    if (name === 'cpf') valorFormatado = mascaraCPF(value);
+    if (name === 'dataCadastro') valorFormatado = mascaraData(value);
+
+    setFormData((prev) => ({ ...prev, [name]: valorFormatado }));
   };
 
   const handleSalvar = (e) => {
@@ -75,7 +82,7 @@ export function Usuarios() {
     }
   };
 
-  // 1. TELA: PERFIL DO LEITOR (Imagem 3)
+  // 1. TELA: PERFIL DO LEITOR
   if (tela === 'perfil') {
     return (
       <div className="usuarios-page">
@@ -340,7 +347,7 @@ export function Usuarios() {
     );
   }
 
-  // 3. TELA: CONFIRMAÇÃO DE EXCLUSÃO (Imagem 1 - Esquerda)
+  // 3. TELA: CONFIRMAÇÃO DE EXCLUSÃO
   if (tela === 'confirmar-exclusao') {
     return (
       <div className="usuarios-page">
@@ -393,7 +400,7 @@ export function Usuarios() {
     );
   }
 
-  // 4. TELA: EXCLUSÃO BLOQUEADA (Imagem 1 - Direita)
+  // 4. TELA: EXCLUSÃO BLOQUEADA
   if (tela === 'bloqueado') {
     return (
       <div className="usuarios-page">
@@ -447,7 +454,7 @@ export function Usuarios() {
     );
   }
 
-  // 5. TELA: TUDO CERTO (Cadastro salvo OU Usuário excluído - Imagem 2)
+  // 5. TELA: TUDO CERTO (Cadastro salvo OU Usuário excluído)
   const ehExclusao = tela === 'excluido';
 
   return (
