@@ -1,3 +1,5 @@
+@import url('https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&display=swap');
+
 .login-container {
   display: flex;
   min-height: 100vh;
@@ -5,10 +7,10 @@
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 }
 
-/* Painel Esquerdo */
+/* Painel Esquerdo - Verde Editorial */
 .login-left {
   width: 45%;
-  background-color: #312573;
+  background-color: #133c31;
   color: #ffffff;
   padding: 48px 56px;
   display: flex;
@@ -22,29 +24,34 @@
   gap: 12px;
   font-size: 20px;
   font-weight: 700;
+  color: #f6f3ec;
 }
 
 .login-brand-icon {
   display: flex;
   align-items: center;
   justify-content: center;
+  color: #f6f3ec;
 }
 
 .login-hero {
-  max-width: 420px;
+  max-width: 430px;
 }
 
 .login-hero h1 {
-  font-size: 40px;
-  font-weight: 700;
-  line-height: 1.18;
+  font-family: 'Newsreader', Georgia, 'Times New Roman', serif;
+  font-size: 46px;
+  font-weight: 400;
+  line-height: 1.12;
+  letter-spacing: -0.01em;
+  color: #f6f3ec;
   margin-bottom: 20px;
 }
 
 .login-hero p {
   font-size: 15px;
   line-height: 1.6;
-  color: #cbd5e1;
+  color: #a9c1b9;
   margin-bottom: 40px;
 }
 
@@ -62,25 +69,25 @@
 .stat-item strong {
   font-size: 26px;
   font-weight: 700;
-  color: #ffffff;
+  color: #f6f3ec;
 }
 
 .stat-item span {
   font-size: 13px;
-  color: #94a3b8;
+  color: #8faea4;
 }
 
 .login-left-footer {
   font-size: 11px;
   letter-spacing: 0.08em;
-  color: #94a3b8;
+  color: #7b9c92;
   font-weight: 600;
 }
 
-/* Painel Direito */
+/* Painel Direito - Bege Editorial */
 .login-right {
   flex: 1;
-  background-color: #ffffff;
+  background-color: #f6f3ec;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -93,23 +100,24 @@
 }
 
 .login-title {
-  font-size: 26px;
-  font-weight: 700;
-  color: #111827;
+  font-family: 'Newsreader', Georgia, 'Times New Roman', serif;
+  font-size: 32px;
+  font-weight: 500;
+  color: #16221e;
   margin-bottom: 6px;
 }
 
 .login-subtitle {
   font-size: 14px;
-  color: #6b7280;
+  color: #6b726e;
   margin-bottom: 24px;
 }
 
 .login-error-banner {
-  background-color: #fef2f2;
-  color: #dc2626;
-  padding: 12px 16px;
-  border-radius: 8px;
+  background-color: #fae8e8;
+  color: #c53030;
+  padding: 10px 18px;
+  border-radius: 999px;
   font-size: 13px;
   font-weight: 600;
   margin-bottom: 20px;
@@ -131,30 +139,32 @@
 .form-group label {
   font-size: 13px;
   font-weight: 600;
-  color: #374151;
+  color: #2d3834;
 }
 
 .form-group input {
-  padding: 12px 14px;
-  border: 1px solid #e5e7eb;
-  border-radius: 8px;
+  padding: 12px 16px;
+  border: 1px solid #e2ddd3;
+  border-radius: 10px;
   font-size: 14px;
-  color: #111827;
+  color: #16221e;
+  background-color: #ffffff;
   outline: none;
-  transition: border-color 0.2s;
+  transition: border-color 0.2s, box-shadow 0.2s;
 }
 
 .form-group input:focus {
-  border-color: #4f46e5;
+  border-color: #1e5b4b;
+  box-shadow: 0 0 0 3px rgba(30, 91, 75, 0.1);
 }
 
 .form-group input.input-error {
-  border-color: #ef4444;
+  border-color: #dc2626;
 }
 
 .input-hint {
   font-size: 12px;
-  color: #6b7280;
+  color: #6b726e;
 }
 
 .input-hint.text-error {
@@ -173,23 +183,23 @@
   align-items: center;
   gap: 8px;
   font-size: 13px;
-  color: #4b5563;
+  color: #49524f;
   cursor: pointer;
 }
 
 .checkbox-label input[type='checkbox'] {
-  accent-color: #4f46e5;
+  accent-color: #1e5b4b;
   width: 15px;
   height: 15px;
   cursor: pointer;
 }
 
 .btn-login {
-  background-color: #4f46e5;
+  background-color: #1e5b4b;
   color: #ffffff;
   border: none;
-  padding: 13px;
-  border-radius: 8px;
+  padding: 14px 20px;
+  border-radius: 999px;
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
@@ -198,7 +208,7 @@
 }
 
 .btn-login:hover {
-  background-color: #4338ca;
+  background-color: #154539;
 }
 
 .login-extra-actions {
@@ -214,12 +224,12 @@
   border: none;
   padding: 0;
   font-size: 13px;
-  color: #6b7280;
+  color: #6b726e;
   cursor: pointer;
 }
 
 .link-teste:hover {
-  color: #111827;
+  color: #16221e;
   text-decoration: underline;
 }
 
@@ -228,7 +238,7 @@
   border: none;
   padding: 0;
   font-size: 13px;
-  color: #4f46e5;
+  color: #1e5b4b;
   font-weight: 600;
   cursor: pointer;
 }
@@ -239,7 +249,7 @@
 
 .login-footnote {
   font-size: 12px;
-  color: #9ca3af;
+  color: #8c928e;
 }
 
 @media (max-width: 900px) {

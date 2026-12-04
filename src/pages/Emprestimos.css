@@ -1,0 +1,479 @@
+.emprestimos-page {
+  max-width: 1120px;
+  margin: 0 auto;
+  color: #1e293b;
+}
+
+.emp-topo {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.emp-header-block {
+  margin-bottom: 24px;
+}
+
+.emp-title {
+  font-size: 28px;
+  font-weight: 700;
+  color: #163a2c;
+  margin: 0 0 6px 0;
+  letter-spacing: -0.02em;
+}
+
+.emp-subtitle {
+  font-size: 14px;
+  color: #64748b;
+  margin: 0;
+}
+
+.btn-voltar-link {
+  background: none;
+  border: none;
+  color: #1e563f;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  padding: 0;
+  margin-bottom: 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.btn-voltar-link:hover {
+  text-decoration: underline;
+}
+
+/* Botões padrão */
+.btn-primario {
+  background-color: #1e563f;
+  color: #ffffff;
+  border: none;
+  border-radius: 999px;
+  padding: 10px 20px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.btn-primario:hover {
+  background-color: #164230;
+}
+
+.btn-secundario {
+  background-color: #ffffff;
+  color: #334155;
+  border: 1px solid #e2e8f0;
+  border-radius: 999px;
+  padding: 10px 20px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.btn-secundario:hover {
+  background-color: #f8fafc;
+}
+
+/* Abas */
+.emp-abas {
+  display: flex;
+  gap: 24px;
+  border-bottom: 1px solid #e2e8f0;
+  margin-bottom: 20px;
+}
+
+.emp-aba-btn {
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  padding: 10px 2px;
+  font-size: 14px;
+  font-weight: 500;
+  color: #64748b;
+  cursor: pointer;
+  margin-bottom: -1px;
+  transition: all 0.2s;
+}
+
+.emp-aba-btn:hover {
+  color: #163a2c;
+}
+
+.emp-aba-btn.active {
+  color: #163a2c;
+  font-weight: 600;
+  border-bottom-color: #1e563f;
+}
+
+/* Barra de busca e filtro */
+.emp-busca-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.emp-busca-box {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background-color: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 10px 14px;
+}
+
+.emp-busca-box input {
+  border: none;
+  outline: none;
+  width: 100%;
+  font-size: 14px;
+  color: #1e293b;
+  background: transparent;
+}
+
+.emp-select-vencimento {
+  background-color: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 999px;
+  padding: 10px 18px;
+  font-size: 14px;
+  color: #334155;
+  cursor: pointer;
+  outline: none;
+}
+
+/* Tabela */
+.emp-tabela-card {
+  background-color: #ffffff;
+  border: 1px solid #e7e5dc;
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+.emp-tabela {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.emp-tabela thead {
+  background-color: #f3f2eb;
+  border-bottom: 1px solid #e7e5dc;
+}
+
+.emp-tabela th {
+  padding: 14px 20px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #64748b;
+}
+
+.emp-tabela td {
+  padding: 16px 20px;
+  font-size: 14px;
+  color: #475569;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.td-livro-titulo {
+  display: block;
+  font-weight: 600;
+  color: #1e293b;
+  margin-bottom: 2px;
+}
+
+.td-livro-autor {
+  display: block;
+  font-size: 12px;
+  color: #94a3b8;
+}
+
+.emp-pill {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.badge-emprestado {
+  background-color: #fef3c7;
+  color: #b45309;
+}
+
+.badge-atraso {
+  background-color: #fee2e2;
+  color: #b91c1c;
+}
+
+.badge-devolvido {
+  background-color: #dcfce7;
+  color: #166534;
+}
+
+.btn-acao-link {
+  background: none;
+  border: none;
+  color: #1e563f;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 0;
+}
+
+.btn-acao-link:hover {
+  text-decoration: underline;
+}
+
+.texto-concluido {
+  font-size: 13px;
+  color: #94a3b8;
+}
+
+.tabela-vazia {
+  text-align: center;
+  padding: 32px !important;
+  color: #94a3b8 !important;
+}
+
+.emp-tabela-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 20px;
+  font-size: 13px;
+  color: #64748b;
+}
+
+.paginacao-simples {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.emp-info-card {
+  background-color: #ffffff;
+  border: 1px solid #e7e5dc;
+  border-radius: 14px;
+  padding: 20px 24px;
+  margin-top: 20px;
+}
+
+.emp-info-card strong {
+  display: block;
+  font-size: 14px;
+  color: #1e293b;
+  margin-bottom: 6px;
+}
+
+.emp-info-card p {
+  font-size: 13px;
+  color: #64748b;
+  margin: 0;
+}
+
+/* Formulários (Novo Empréstimo / Devolução) */
+.emp-form-card {
+  background-color: #ffffff;
+  border: 1px solid #e7e5dc;
+  border-radius: 14px;
+  padding: 28px;
+}
+
+.emp-step-block + .emp-step-block {
+  margin-top: 24px;
+}
+
+.step-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: #1e293b;
+  margin: 0 0 14px 0;
+}
+
+.emp-prazo-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 18px 24px;
+}
+
+.campo-grupo {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.campo-grupo label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #334155;
+}
+
+.campo-grupo input,
+.campo-grupo select {
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 10px 14px;
+  font-size: 14px;
+  color: #1e293b;
+  outline: none;
+  background-color: #ffffff;
+}
+
+.campo-grupo input:focus,
+.campo-grupo select:focus {
+  border-color: #1e563f;
+}
+
+.campo-grupo input.input-error {
+  border-color: #dc2626;
+}
+
+.campo-ajuda {
+  font-size: 12px;
+  color: #94a3b8;
+}
+
+.campo-ajuda.text-error {
+  color: #dc2626;
+}
+
+.prazo-info-banner {
+  background-color: #eef3ea;
+  border-radius: 10px;
+  padding: 16px 20px;
+  margin-top: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.prazo-info-banner strong {
+  font-size: 13px;
+  color: #163a2c;
+}
+
+.prazo-info-banner span {
+  font-size: 12px;
+  color: #64748b;
+}
+
+.emp-form-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 20px;
+}
+
+.emp-footer-right {
+  display: flex;
+  gap: 12px;
+}
+
+/* Registrar Devolução */
+.devolucao-livro-titulo {
+  font-size: 22px;
+  font-weight: 700;
+  color: #163a2c;
+  margin: 0 0 4px 0;
+}
+
+.devolucao-livro-sub {
+  font-size: 14px;
+  color: #64748b;
+  margin: 0 0 24px 0;
+}
+
+.devolucao-resumo-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+  padding: 20px 0;
+  border-top: 1px solid #f1f5f9;
+  border-bottom: 1px solid #f1f5f9;
+  margin-bottom: 24px;
+}
+
+.dado-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.dado-label {
+  font-size: 12px;
+  color: #94a3b8;
+}
+
+.dado-valor {
+  font-size: 14px;
+  font-weight: 600;
+  color: #1e293b;
+}
+
+.devolucao-campos {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  margin-bottom: 20px;
+}
+
+.devolucao-nota-verde {
+  font-size: 13px;
+  font-weight: 500;
+  color: #15803d;
+  margin: 0;
+}
+
+.devolucao-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+/* Telas de Sucesso */
+.sucesso-card {
+  background-color: #ffffff;
+  border: 1px solid #e7e5dc;
+  border-radius: 14px;
+  padding: 56px 24px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.sucesso-icon {
+  margin-bottom: 16px;
+}
+
+.sucesso-titulo {
+  font-size: 24px;
+  font-weight: 700;
+  color: #163a2c;
+  margin: 0 0 8px 0;
+}
+
+.sucesso-descricao {
+  font-size: 14px;
+  color: #64748b;
+  max-width: 460px;
+  margin: 0 0 24px 0;
+}
+
+.sucesso-acoes-coluna {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}

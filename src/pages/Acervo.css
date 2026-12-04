@@ -1,0 +1,483 @@
+.acervo-page {
+  max-width: 1120px;
+  margin: 0 auto;
+  color: #1e293b;
+}
+
+.acervo-topo {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.acervo-header-block {
+  margin-bottom: 24px;
+}
+
+.acervo-title {
+  font-size: 28px;
+  font-weight: 700;
+  color: #163a2c;
+  margin: 0 0 6px 0;
+  letter-spacing: -0.02em;
+}
+
+.acervo-subtitle {
+  font-size: 14px;
+  color: #64748b;
+  margin: 0;
+}
+
+.btn-voltar-link {
+  background: none;
+  border: none;
+  color: #1e563f;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  padding: 0;
+  margin-bottom: 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.btn-voltar-link:hover {
+  text-decoration: underline;
+}
+
+/* Botões padrão BiblioTech */
+.btn-primario {
+  background-color: #1e563f;
+  color: #ffffff;
+  border: none;
+  border-radius: 999px;
+  padding: 10px 20px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.btn-primario:hover {
+  background-color: #164230;
+}
+
+.btn-secundario {
+  background-color: #ffffff;
+  color: #334155;
+  border: 1px solid #e2e8f0;
+  border-radius: 999px;
+  padding: 10px 20px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.btn-secundario:hover {
+  background-color: #f8fafc;
+}
+
+.btn-perigo {
+  background-color: #b92b1c;
+  color: #ffffff;
+  border: none;
+  border-radius: 999px;
+  padding: 10px 20px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.btn-perigo:hover {
+  background-color: #991b1b;
+}
+
+/* Abas */
+.acervo-abas {
+  display: flex;
+  gap: 24px;
+  border-bottom: 1px solid #e2e8f0;
+  margin-bottom: 20px;
+}
+
+.acervo-aba-btn {
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  padding: 10px 2px;
+  font-size: 14px;
+  font-weight: 500;
+  color: #64748b;
+  cursor: pointer;
+  margin-bottom: -1px;
+  transition: all 0.2s;
+}
+
+.acervo-aba-btn:hover {
+  color: #163a2c;
+}
+
+.acervo-aba-btn.active {
+  color: #163a2c;
+  font-weight: 600;
+  border-bottom-color: #1e563f;
+}
+
+/* Barra de busca e filtro */
+.acervo-busca-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.acervo-busca-box {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background-color: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 10px 14px;
+}
+
+.acervo-busca-box input {
+  border: none;
+  outline: none;
+  width: 100%;
+  font-size: 14px;
+  color: #1e293b;
+  background: transparent;
+}
+
+.acervo-select-categoria {
+  background-color: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 999px;
+  padding: 10px 18px;
+  font-size: 14px;
+  color: #334155;
+  cursor: pointer;
+  outline: none;
+}
+
+/* Tabela */
+.acervo-tabela-card {
+  background-color: #ffffff;
+  border: 1px solid #e7e5dc;
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+.acervo-tabela {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.acervo-tabela thead {
+  background-color: #f3f2eb;
+  border-bottom: 1px solid #e7e5dc;
+}
+
+.acervo-tabela th {
+  padding: 14px 20px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #64748b;
+}
+
+.acervo-tabela td {
+  padding: 16px 20px;
+  font-size: 14px;
+  color: #475569;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.acervo-linha-clicavel {
+  cursor: pointer;
+  transition: background-color 0.15s;
+}
+
+.acervo-linha-clicavel:hover {
+  background-color: #fafaf7;
+}
+
+.td-titulo-principal {
+  font-weight: 500;
+  color: #1e293b !important;
+}
+
+.td-codigo {
+  font-variant-numeric: tabular-nums;
+  color: #64748b;
+}
+
+.acervo-pill {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.badge-disponivel {
+  background-color: #dcfce7;
+  color: #166534;
+}
+
+.badge-emprestado {
+  background-color: #fef3c7;
+  color: #b45309;
+}
+
+.btn-acao-link {
+  background: none;
+  border: none;
+  color: #1e563f;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 0;
+}
+
+.btn-acao-link:hover {
+  text-decoration: underline;
+}
+
+.tabela-vazia {
+  text-align: center;
+  padding: 32px !important;
+  color: #94a3b8 !important;
+}
+
+.acervo-tabela-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 20px;
+  font-size: 13px;
+  color: #64748b;
+}
+
+.paginacao-simples {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.acervo-nota-rodape {
+  margin-top: 14px;
+  font-size: 13px;
+  color: #64748b;
+}
+
+/* Tela de Detalhes do Exemplar */
+.acervo-detalhes-card {
+  background-color: #ffffff;
+  border: 1px solid #e7e5dc;
+  border-radius: 14px;
+  padding: 28px;
+  margin-bottom: 20px;
+}
+
+.detalhes-topo {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 24px;
+}
+
+.detalhes-livro-titulo {
+  font-size: 22px;
+  font-weight: 700;
+  color: #163a2c;
+  margin: 0 0 4px 0;
+}
+
+.detalhes-livro-autor {
+  font-size: 14px;
+  color: #64748b;
+  margin: 0;
+}
+
+.detalhes-specs-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 20px;
+  padding: 20px 0;
+  border-top: 1px solid #f1f5f9;
+  border-bottom: 1px solid #f1f5f9;
+  margin-bottom: 20px;
+}
+
+.spec-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.spec-label {
+  font-size: 12px;
+  color: #94a3b8;
+}
+
+.spec-valor {
+  font-size: 14px;
+  font-weight: 600;
+  color: #1e293b;
+}
+
+.detalhes-descricao {
+  font-size: 14px;
+  line-height: 1.6;
+  color: #475569;
+  margin: 0 0 24px 0;
+}
+
+.detalhes-acoes {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.acervo-emprestimo-card {
+  background-color: #ffffff;
+  border: 1px solid #e7e5dc;
+  border-radius: 14px;
+  padding: 24px 28px;
+}
+
+.acervo-emprestimo-card h3 {
+  font-size: 16px;
+  font-weight: 600;
+  color: #1e293b;
+  margin: 0 0 8px 0;
+}
+
+.acervo-emprestimo-card p {
+  font-size: 14px;
+  color: #64748b;
+  margin: 0 0 12px 0;
+}
+
+/* Formulário Novo / Editar Livro */
+.acervo-form-card {
+  background-color: #ffffff;
+  border: 1px solid #e7e5dc;
+  border-radius: 14px;
+  padding: 28px;
+}
+
+.form-secao + .form-secao {
+  margin-top: 28px;
+  padding-top: 28px;
+  border-top: 1px solid #f1f5f9;
+}
+
+.form-secao-titulo {
+  font-size: 16px;
+  font-weight: 700;
+  color: #1e293b;
+  margin: 0 0 4px 0;
+}
+
+.form-secao-aviso {
+  font-size: 12px;
+  color: #94a3b8;
+  margin: 0 0 20px 0;
+}
+
+.form-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 18px 24px;
+}
+
+.campo-grupo {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.campo-grupo label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #334155;
+}
+
+.campo-grupo input,
+.campo-grupo select {
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 10px 14px;
+  font-size: 14px;
+  color: #1e293b;
+  outline: none;
+  background-color: #ffffff;
+}
+
+.campo-grupo input:focus,
+.campo-grupo select:focus {
+  border-color: #1e563f;
+}
+
+.campo-grupo input:disabled {
+  background-color: #f8fafc;
+  color: #94a3b8;
+}
+
+.campo-ajuda {
+  font-size: 12px;
+  color: #94a3b8;
+}
+
+.acervo-form-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+/* Cards de Sucesso (Salvo / Excluído) */
+.sucesso-card {
+  background-color: #ffffff;
+  border: 1px solid #e7e5dc;
+  border-radius: 14px;
+  padding: 56px 24px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.sucesso-icon {
+  margin-bottom: 16px;
+}
+
+.sucesso-titulo {
+  font-size: 24px;
+  font-weight: 700;
+  color: #163a2c;
+  margin: 0 0 8px 0;
+}
+
+.sucesso-descricao {
+  font-size: 14px;
+  color: #64748b;
+  max-width: 460px;
+  margin: 0 0 24px 0;
+}
+
+.sucesso-acoes-coluna {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}

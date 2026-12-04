@@ -1,0 +1,402 @@
+@import url('https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&display=swap');
+
+.vg-page {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+/* Topo */
+.vg-top-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.vg-greeting {
+  font-family: 'Newsreader', Georgia, 'Times New Roman', serif;
+  font-size: 32px;
+  font-weight: 500;
+  color: #16221e;
+  margin: 0 0 4px 0;
+}
+
+.vg-date {
+  font-size: 13px;
+  color: #6b726e;
+  margin: 0;
+}
+
+.btn-novo-emprestimo {
+  background-color: #1e5b4b;
+  color: #ffffff;
+  border: none;
+  padding: 11px 20px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.btn-novo-emprestimo:hover {
+  background-color: #133c31;
+}
+
+/* Cards de Métricas */
+.vg-metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+}
+
+.metric-card {
+  background-color: #ffffff;
+  border: 1px solid #e8e3d9;
+  border-radius: 14px;
+  padding: 20px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.metric-card-highlight {
+  background-color: #133c31;
+  border-color: #133c31;
+  color: #f6f3ec;
+}
+
+.metric-label {
+  font-size: 12px;
+  color: #6b726e;
+  font-weight: 500;
+}
+
+.metric-card-highlight .metric-label {
+  color: #a9c1b9;
+}
+
+.metric-value {
+  font-size: 28px;
+  font-weight: 700;
+  color: #16221e;
+  line-height: 1.1;
+}
+
+.metric-card-highlight .metric-value {
+  color: #f6f3ec;
+}
+
+.metric-foot {
+  font-size: 12px;
+  font-weight: 500;
+  color: #a9c1b9;
+}
+
+.metric-foot.foot-green {
+  color: #1e5b4b;
+}
+
+.metric-foot.foot-amber {
+  color: #b45309;
+}
+
+.metric-foot.foot-red {
+  color: #dc2626;
+}
+
+/* Gráficos */
+.vg-charts-grid {
+  display: grid;
+  grid-template-columns: 1.85fr 1fr;
+  gap: 16px;
+}
+
+.chart-card {
+  background-color: #ffffff;
+  border: 1px solid #e8e3d9;
+  border-radius: 14px;
+  padding: 22px 24px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.chart-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.chart-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: #16221e;
+  margin: 0;
+}
+
+.chart-legend {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font-size: 12px;
+  color: #6b726e;
+}
+
+.chart-legend span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.dot-solid {
+  background-color: #1e5b4b;
+}
+
+.dot-dashed {
+  background-color: #7da196;
+}
+
+.weekly-svg {
+  width: 100%;
+  height: 160px;
+  display: block;
+}
+
+.chart-x-labels {
+  display: flex;
+  justify-content: space-between;
+  padding: 8px 12px 0;
+  font-size: 11px;
+  color: #8c928e;
+}
+
+/* Seu acervo em dia */
+.acervo-dia-card {
+  justify-content: flex-start;
+  gap: 20px;
+}
+
+.acervo-dia-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.acervo-dia-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 13px;
+}
+
+.status-label {
+  font-weight: 600;
+}
+
+.status-label.green {
+  color: #1e5b4b;
+}
+
+.status-label.amber {
+  color: #b45309;
+}
+
+.status-label.red {
+  color: #dc2626;
+}
+
+.status-count {
+  color: #6b726e;
+}
+
+.progress-segments {
+  display: flex;
+  gap: 4px;
+  height: 8px;
+  width: 100%;
+}
+
+.seg {
+  height: 100%;
+  border-radius: 999px;
+}
+
+.seg-green {
+  background-color: #1e5b4b;
+}
+
+.seg-amber {
+  background-color: #f59e0b;
+}
+
+.seg-red {
+  background-color: #ef4444;
+}
+
+.acervo-dia-note {
+  font-size: 11px;
+  color: #8c928e;
+  margin: 0;
+}
+
+/* Banner de Alerta */
+.vg-alert-banner {
+  background-color: #faf0df;
+  border: 1px solid #f0dec0;
+  border-radius: 12px;
+  padding: 14px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13px;
+  font-weight: 500;
+  color: #92400e;
+}
+
+.alert-link {
+  background: none;
+  border: none;
+  color: #92400e;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.alert-link:hover {
+  text-decoration: underline;
+}
+
+/* Tabela de Últimas Movimentações */
+.vg-table-section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.table-section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.section-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: #16221e;
+  margin: 0;
+}
+
+.section-link {
+  background: none;
+  border: none;
+  color: #1e5b4b;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.section-link:hover {
+  text-decoration: underline;
+}
+
+.vg-table-card {
+  background-color: #ffffff;
+  border: 1px solid #e8e3d9;
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+.vg-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.vg-table thead th {
+  background-color: #ebe7de;
+  color: #6b726e;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 13px 20px;
+}
+
+.vg-table tbody td {
+  padding: 16px 20px;
+  border-bottom: 1px solid #f0ece3;
+  font-size: 13px;
+  color: #374151;
+}
+
+.book-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.book-cell strong {
+  color: #16221e;
+  font-weight: 600;
+}
+
+.book-cell span {
+  font-size: 12px;
+  color: #7a807c;
+}
+
+.responsavel-cell {
+  color: #1e5b4b !important;
+  font-weight: 500;
+}
+
+.vg-table-footer {
+  padding: 12px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  color: #7a807c;
+}
+
+.table-pagination {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.table-pagination button {
+  background: none;
+  border: none;
+  color: #6b726e;
+  cursor: pointer;
+  font-size: 15px;
+}
+
+.table-pagination button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.page-number {
+  font-weight: 600;
+  color: #16221e;
+}
+
+@media (max-width: 1024px) {
+  .vg-metrics-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .vg-charts-grid {
+    grid-template-columns: 1fr;
+  }
+}

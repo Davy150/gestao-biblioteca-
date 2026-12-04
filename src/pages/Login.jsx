@@ -1,11 +1,11 @@
-import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import './Login.css';
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import "./Login.css";
 
 export function Login() {
   const navigate = useNavigate();
-  const [email, setEmail] = useState('helena.martins@biblioteca.org');
-  const [senha, setSenha] = useState('12345678');
+  const [email, setEmail] = useState("helena.martins@biblioteca.org");
+  const [senha, setSenha] = useState("12345678");
   const [manterConectado, setManterConectado] = useState(true);
   const [erro, setErro] = useState(false);
 
@@ -18,7 +18,7 @@ export function Login() {
     }
 
     setErro(false);
-    navigate('/visao-geral');
+    navigate("/visao-geral");
   };
 
   const testarCredenciaisInvalidas = () => {
@@ -27,17 +27,24 @@ export function Login() {
 
   const corrigirCredenciais = () => {
     setErro(false);
-    setEmail('helena.martins@biblioteca.org');
-    setSenha('12345678');
+    setEmail("helena.martins@biblioteca.org");
+    setSenha("12345678");
   };
 
   return (
     <div className="login-container">
-      {/* Lado Esquerdo - Roxo */}
+      {/* Lado Esquerdo - Verde Editorial */}
       <div className="login-left">
         <div className="login-brand">
           <div className="login-brand-icon">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+            >
               <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
               <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
             </svg>
@@ -69,12 +76,10 @@ export function Login() {
           </div>
         </div>
 
-        <div className="login-left-footer">
-          BIBLIOTECA CENTRAL / DESDE 2012
-        </div>
+        <div className="login-left-footer">BIBLIOTECA CENTRAL / DESDE 2012</div>
       </div>
 
-      {/* Lado Direito - Formulário */}
+      {/* Lado Direito - Formulário Editorial */}
       <div className="login-right">
         <div className="login-form-wrapper">
           <h2 className="login-title">Boas-vindas de volta</h2>
@@ -107,7 +112,7 @@ export function Login() {
               <input
                 id="senha"
                 type="password"
-                className={erro ? 'input-error' : ''}
+                className={erro ? "input-error" : ""}
                 value={senha}
                 onChange={(e) => {
                   setSenha(e.target.value);
@@ -115,7 +120,7 @@ export function Login() {
                 }}
                 placeholder="••••••••"
               />
-              <span className={`input-hint ${erro ? 'text-error' : ''}`}>
+              <span className={`input-hint ${erro ? "text-error" : ""}`}>
                 Mínimo de 8 caracteres.
               </span>
             </div>

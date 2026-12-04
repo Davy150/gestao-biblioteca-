@@ -1,0 +1,137 @@
+.notificacoes-page {
+  max-width: 1120px;
+  margin: 0 auto;
+  color: #1e293b;
+}
+
+.noti-header-block {
+  margin-bottom: 24px;
+}
+
+.noti-title {
+  font-size: 28px;
+  font-weight: 700;
+  color: #163a2c;
+  margin: 0 0 6px 0;
+  letter-spacing: -0.02em;
+}
+
+.noti-subtitle {
+  font-size: 14px;
+  color: #64748b;
+  margin: 0;
+}
+
+/* Abas */
+.noti-abas {
+  display: flex;
+  gap: 24px;
+  border-bottom: 1px solid #e2e8f0;
+  margin-bottom: 20px;
+}
+
+.noti-aba-btn {
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  padding: 10px 2px;
+  font-size: 14px;
+  font-weight: 500;
+  color: #64748b;
+  cursor: pointer;
+  margin-bottom: -1px;
+  transition: all 0.2s;
+}
+
+.noti-aba-btn:hover {
+  color: #163a2c;
+}
+
+.noti-aba-btn.active {
+  color: #163a2c;
+  font-weight: 600;
+  border-bottom-color: #1e563f;
+}
+
+/* Card da lista */
+.noti-lista-card {
+  background-color: #ffffff;
+  border: 1px solid #e7e5dc;
+  border-radius: 14px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.noti-item {
+  border-radius: 10px;
+  padding: 16px 20px;
+  transition: background-color 0.2s, transform 0.1s;
+}
+
+.noti-item.nao-lida {
+  background-color: #eef3ea;
+  cursor: pointer;
+}
+
+.noti-item.nao-lida:hover {
+  background-color: #e4ecde;
+}
+
+.noti-item.lida {
+  background-color: #ffffff;
+}
+
+.noti-item-titulo {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  color: #1e293b;
+  margin-bottom: 4px;
+}
+
+.noti-item-descricao {
+  font-size: 13px;
+  color: #64748b;
+  margin: 0 0 6px 0;
+}
+
+.noti-item-tempo {
+  display: block;
+  font-size: 11px;
+  color: #94a3b8;
+}
+
+.noti-vazia {
+  text-align: center;
+  padding: 36px 20px;
+  font-size: 14px;
+  color: #94a3b8;
+}
+
+/* Botão inferior */
+.noti-footer-actions {
+  margin-top: 20px;
+}
+
+.btn-secundario {
+  background-color: #ffffff;
+  color: #334155;
+  border: 1px solid #e2e8f0;
+  border-radius: 999px;
+  padding: 10px 20px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.2s, opacity 0.2s;
+}
+
+.btn-secundario:hover:not(:disabled) {
+  background-color: #f8fafc;
+}
+
+.btn-secundario:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
