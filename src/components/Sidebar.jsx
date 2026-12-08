@@ -1,13 +1,19 @@
+import { useState } from "react";
 import { NavLink } from "react-router-dom";
 import { useBiblioteca } from "../pages/contextoBiblioteca";
 import "./Sidebar.css";
 
 export function Sidebar({ onSair }) {
+  const [aberto, setAberto] = useState(false);
   const { notificacoes } = useBiblioteca();
   const naoLidas = notificacoes.filter((item) => !item.lida).length;
   return (
-    <aside className="sidebar">
-      <div className="sidebar-top">
+    <aside className={aberto ? "sidebar sidebar-aberta" : "sidebar"}>
+      <button type="button" className="sidebar-toggle" aria-expanded={aberto}
+        aria-controls="menu-principal menu-conta" onClick={() => setAberto(!aberto)}>
+        {aberto ? "Fechar menu" : "Menu da biblioteca"}
+      </button>
+      <div className="sidebar-top" id="menu-principal">
         <div className="brand">
           <div className="brand-icon">
             <svg
@@ -30,9 +36,11 @@ export function Sidebar({ onSair }) {
           <p className="library-subtitle">Gestão do acervo</p>
         </div>
 
-        <nav className="sidebar-nav">
+        <nav className="sidebar-nav" aria-label="Administração" onClick={(evento) => {
+          if (evento.target.closest("a")) setAberto(false);
+        }}>
           <NavLink
-            to="/visao-geral"
+            to="/admin"
             className={({ isActive }) =>
               isActive ? "nav-item active" : "nav-item"
             }
@@ -50,7 +58,7 @@ export function Sidebar({ onSair }) {
               <rect x="14" y="14" width="7" height="7" rx="1" />
               <rect x="3" y="14" width="7" height="7" rx="1" />
             </svg>
-            <span>Visão geral</span>
+            <span>Administração</span>
           </NavLink>
 
           <NavLink
@@ -93,6 +101,10 @@ export function Sidebar({ onSair }) {
               <path d="M16 3.13a4 4 0 0 1 0 7.75" />
             </svg>
             <span>Usuários</span>
+          </NavLink>
+
+          <NavLink to="/contas" className={({ isActive }) => isActive ? "nav-item active" : "nav-item"}>
+            Contas confirmadas
           </NavLink>
 
           <NavLink
@@ -160,9 +172,10 @@ export function Sidebar({ onSair }) {
         </nav>
       </div>
 
-      <div className="sidebar-bottom">
+      <div className="sidebar-bottom" id="menu-conta">
         <NavLink
           to="/ajuda"
+          onClick={() => setAberto(false)}
           className={({ isActive }) =>
             isActive ? "nav-item active" : "nav-item"
           }
@@ -182,7 +195,7 @@ export function Sidebar({ onSair }) {
           <span>Central de ajuda</span>
         </NavLink>
 
-        <NavLink to="/" className="nav-item" onClick={onSair}>
+        <NavLink to="/" className="nav-item" onClick={(evento) => { evento.preventDefault(); onSair(); }}>
           <svg
             width="16"
             height="16"

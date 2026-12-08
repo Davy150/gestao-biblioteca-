@@ -61,3 +61,24 @@
   font-size: 11px;
   color: #7a807c;
 }
+.header {
+  height: auto;
+  min-height: 68px;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.user-name {
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 850px) {
+  .header {
+    padding: 12px 16px;
+    min-height: auto;
+  }
+
+  .user-info {
+    text-align: left;
+  }
+}

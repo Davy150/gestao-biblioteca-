@@ -7,3 +7,56 @@
 body {
   font-family: sans-serif;
 }
+.admin-layout {
+  min-height: 100vh;
+  background: #f6f3ec;
+}
+
+.admin-conteudo {
+  min-width: 0;
+  margin-left: 250px;
+}
+
+.admin-pagina,
+.catalogo-publico {
+  padding: 28px 32px;
+}
+
+.admin-pagina .vg-table-card,
+.admin-pagina .acervo-tabela-card,
+.admin-pagina .usr-tabela-card,
+.admin-pagina .emp-tabela-card,
+.admin-pagina .hist-tabela-card,
+.catalogo-publico .acervo-tabela-card {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+@media (max-width: 850px) {
+  .admin-conteudo { margin-left: 0; }
+
+  .admin-pagina,
+  .catalogo-publico { padding: 20px 16px; }
+
+  .admin-pagina :is(.vg-top-header, .vg-alert-banner, .acervo-topo, .usr-topo, .emp-topo, .chart-header) {
+    flex-wrap: wrap;
+  }
+
+  .admin-pagina :is(.acervo-abas, .usr-abas, .emp-abas, .hist-filtros-row, .detalhes-acoes, .perfil-acoes) {
+    flex-wrap: wrap;
+  }
+
+  .admin-pagina :is(.ajuda-guias-grid, .detalhes-specs-grid, .perfil-specs-grid) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 520px) {
+  .admin-pagina :is(.form-grid-2, .emp-prazo-grid, .devolucao-resumo-grid, .ajuda-guias-grid) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .admin-pagina :is(.campo-grupo, .metric-card, .chart-card) { min-width: 0; }
+
+  .admin-pagina :is(.campo-grupo input, .campo-grupo select, .campo-grupo textarea) { min-width: 0; }
+}

@@ -35,9 +35,9 @@ export function VisaoGeral() {
       {/* Cabeçalho de boas-vindas */}
       <div className="vg-top-header">
         <div>
-          <h1 className="vg-greeting">Olá, Helena</h1>
+          <h1 className="vg-greeting">Administração da biblioteca</h1>
           <p className="vg-date">
-            {hoje.toLocaleDateString("pt-BR", { dateStyle: "full" })} · Veja como está sua biblioteca.
+            {hoje.toLocaleDateString("pt-BR", { dateStyle: "full" })}
           </p>
         </div>
 

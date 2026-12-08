@@ -49,7 +49,7 @@ const perguntasFrequentes = [
     categoria: "Usuários",
     pergunta: "Por que o sistema bloqueia a exclusão de alguns usuários?",
     resposta:
-      'Por segurança e rastreabilidade, leitores que possuem empréstimos ativos ou em atraso não podem ser excluídos. Finalize primeiro todas as devoluções pendentes na tela de "Empréstimos" e, em seguida, realize a exclusão do cadastro.',
+      'O cadastro é necessário enquanto houver livros emprestados ao leitor. Registre as devoluções na tela de "Empréstimos" e, em seguida, realize a exclusão do cadastro.',
   },
   {
     id: 4,
@@ -90,8 +90,7 @@ export function Ajuda() {
       <div className="ajuda-header-block">
         <h1 className="ajuda-title">Central de ajuda</h1>
         <p className="ajuda-subtitle">
-          Guias rápidos, perguntas frequentes e suporte para o dia a dia da
-          biblioteca.
+          Orientações para cuidar do acervo, dos leitores e dos empréstimos.
         </p>
       </div>
 
@@ -178,24 +177,6 @@ export function Ajuda() {
         </div>
       </div>
 
-      {/* Banner de Suporte */}
-      <div className="ajuda-suporte-banner">
-        <div>
-          <strong>Ainda precisa de ajuda?</strong>
-          <span>
-            Entre em contato com o suporte técnico da Biblioteca Central pelo
-            e-mail <b>suporte@bibliotech.edu.br</b> ou ramal <b>4022</b>.
-          </span>
-        </div>
-
-        <button
-          type="button"
-          className="btn-primario"
-          onClick={() => navigate("/visao-geral")}
-        >
-          Voltar à Visão geral
-        </button>
-      </div>
     </div>
   );
 }

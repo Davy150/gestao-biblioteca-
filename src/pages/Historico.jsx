@@ -40,7 +40,7 @@ export function Historico() {
       <div className="hist-header-block">
         <h1 className="hist-title">Histórico de movimentações</h1>
         <p className="hist-subtitle">
-          Rastreabilidade de todas as operações da biblioteca.
+          Consulte os empréstimos, as devoluções e as alterações de cadastro.
         </p>
       </div>
 

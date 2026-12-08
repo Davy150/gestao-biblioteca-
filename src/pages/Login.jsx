@@ -1,172 +1,141 @@
 import { useState } from "react";
-import { useBiblioteca } from "./contextoBiblioteca";
+import { supabase } from "../supabase";
 import "./Login.css";
 
-const emailDemo = "helena.martins@biblioteca.org";
-const senhaDemo = "12345678";
+const titulos = {
+  entrar: "Entrar",
+  cadastrar: "Criar conta de leitor",
+  recuperar: "Redefinir senha",
+  novaSenha: "Escolher nova senha",
+};
 
-export function Login({ onEntrar }) {
-  const { livros, usuarios } = useBiblioteca();
-  const [email, setEmail] = useState(emailDemo);
-  const [senha, setSenha] = useState(senhaDemo);
-  const [manterConectado, setManterConectado] = useState(true);
-  const [erro, setErro] = useState(false);
+const errosConhecidos = {
+  invalid_credentials: "E-mail ou senha incorretos.",
+  email_not_confirmed: "Confirme seu e-mail pelo link enviado pela biblioteca.",
+  same_password: "Escolha uma senha diferente da anterior.",
+  weak_password: "Escolha uma senha mais forte.",
+  over_email_send_rate_limit: "O limite de e-mails foi atingido. Tente novamente mais tarde.",
+};
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
+export function Login({ redefinindo = false, onSenhaAlterada }) {
+  const [modo, setModo] = useState("entrar");
+  const [nome, setNome] = useState("");
+  const [email, setEmail] = useState("");
+  const [senha, setSenha] = useState("");
+  const [erro, setErro] = useState("");
+  const [aviso, setAviso] = useState("");
+  const [enviando, setEnviando] = useState(false);
 
-    if (email.trim().toLowerCase() !== emailDemo || senha !== senhaDemo) {
-      setErro(true);
-      return;
+  const tela = redefinindo ? "novaSenha" : modo;
+
+  function mudarModo(proximo) {
+    setModo(proximo);
+    setSenha("");
+    setErro("");
+    setAviso("");
+  }
+
+  async function enviar(evento) {
+    evento.preventDefault();
+    setErro("");
+    setAviso("");
+    setEnviando(true);
+    const endereco = email.trim().toLowerCase();
+
+    try {
+      if (tela === "cadastrar") {
+        if (!nome.trim()) {
+          setErro("Informe seu nome.");
+          return;
+        }
+        const { error } = await supabase.auth.signUp({
+          email: endereco,
+          password: senha,
+          options: { emailRedirectTo: window.location.origin, data: { nome: nome.trim() } },
+        });
+        if (error) throw error;
+        mudarModo("entrar");
+        setAviso("Confira sua caixa de entrada e confirme o cadastro pelo link.");
+      } else if (tela === "recuperar") {
+        const { error } = await supabase.auth.resetPasswordForEmail(endereco, {
+          redirectTo: window.location.origin + "/redefinir-senha",
+        });
+        if (error) throw error;
+        setAviso("Se houver uma conta com esse e-mail, você receberá um link para trocar a senha.");
+      } else if (tela === "novaSenha") {
+        const { error } = await supabase.auth.updateUser({ password: senha });
+        if (error) throw error;
+        setSenha("");
+        onSenhaAlterada();
+      } else {
+        const { error } = await supabase.auth.signInWithPassword({ email: endereco, password: senha });
+        if (error) throw error;
+      }
+    } catch (falha) {
+      setErro(errosConhecidos[falha.code] || "Não foi possível concluir agora. Confira os dados e tente novamente.");
+    } finally {
+      setEnviando(false);
     }
-
-    setErro(false);
-    onEntrar(manterConectado);
-  };
-
-  const testarCredenciaisInvalidas = () => {
-    setErro(true);
-  };
-
-  const corrigirCredenciais = () => {
-    setErro(false);
-    setEmail(emailDemo);
-    setSenha(senhaDemo);
-  };
+  }
 
   return (
     <div className="login-container">
-      {/* Lado Esquerdo - Verde Editorial */}
       <div className="login-left">
-        <div className="login-brand">
-          <div className="login-brand-icon">
-            <svg
-              width="20"
-              height="20"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-            >
-              <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
-              <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
-            </svg>
-          </div>
-          <span>BiblioTech</span>
-        </div>
-
+        <div className="login-brand"><span>BiblioTech</span></div>
         <div className="login-hero">
-          <h1>
-            Mais tempo para
-            <br />
-            conectar pessoas
-            <br />e histórias.
-          </h1>
-          <p>
-            Uma biblioteca organizada transforma o dia de quem cuida — e de quem
-            descobre um novo livro.
-          </p>
-
-          <div className="login-stats">
-            <div className="stat-item">
-              <strong>{livros.length}</strong>
-              <span>livros no acervo</span>
-            </div>
-            <div className="stat-item">
-              <strong>{usuarios.filter((usuario) => usuario.situacao === "Ativo").length}</strong>
-              <span>leitores conectados</span>
-            </div>
-          </div>
+          <h1>Biblioteca Central</h1>
+          <p>Consulte o acervo e veja quais exemplares estão disponíveis.</p>
         </div>
-
-        <div className="login-left-footer">BIBLIOTECA CENTRAL / DESDE 2012</div>
       </div>
 
-      {/* Lado Direito - Formulário Editorial */}
       <div className="login-right">
         <div className="login-form-wrapper">
-          <h2 className="login-title">Boas-vindas de volta</h2>
-          <p className="login-subtitle">Entre para cuidar da sua biblioteca.</p>
+          <h2 className="login-title">{titulos[tela]}</h2>
+          {erro && <div className="login-error-banner" role="alert">{erro}</div>}
+          {aviso && <p role="status">{aviso}</p>}
 
-          {erro && (
-            <div className="login-error-banner">
-              E-mail ou senha incorretos.
-            </div>
-          )}
-
-          <form onSubmit={handleSubmit} className="login-form">
-            <div className="form-group">
-              <label htmlFor="email">E-mail</label>
-              <input
-                id="email"
-                type="email"
-                value={email}
-                onChange={(e) => {
-                  setEmail(e.target.value);
-                  if (erro) setErro(false);
-                }}
-                placeholder="helena.martins@biblioteca.org"
-                required
-              />
-            </div>
-
-            <div className="form-group">
-              <label htmlFor="senha">Senha</label>
-              <input
-                id="senha"
-                type="password"
-                className={erro ? "input-error" : ""}
-                value={senha}
-                onChange={(e) => {
-                  setSenha(e.target.value);
-                  if (erro) setErro(false);
-                }}
-                placeholder="••••••••"
-              />
-              <span className={`input-hint ${erro ? "text-error" : ""}`}>
-                Mínimo de 8 caracteres.
-              </span>
-            </div>
-
-            <div className="form-options">
-              <label className="checkbox-label">
-                <input
-                  type="checkbox"
-                  checked={manterConectado}
-                  onChange={(e) => setManterConectado(e.target.checked)}
-                />
-                <span>Manter conectado</span>
-              </label>
-            </div>
-
-            <button type="submit" className="btn-login">
-              Entrar na biblioteca
+          <form onSubmit={enviar} className="login-form">
+            {tela === "cadastrar" && (
+              <div className="form-group">
+                <label htmlFor="nome">Nome</label>
+                <input id="nome" autoComplete="name" maxLength={120} value={nome}
+                  onChange={(e) => setNome(e.target.value)} required />
+              </div>
+            )}
+            {tela !== "novaSenha" && (
+              <div className="form-group">
+                <label htmlFor="email">E-mail</label>
+                <input id="email" type="email" autoComplete="email" value={email}
+                  onChange={(e) => setEmail(e.target.value)} required />
+              </div>
+            )}
+            {tela !== "recuperar" && (
+              <div className="form-group">
+                <label htmlFor="senha">{tela === "novaSenha" ? "Nova senha" : "Senha"}</label>
+                <input id="senha" type="password"
+                  autoComplete={tela === "entrar" ? "current-password" : "new-password"}
+                  minLength={tela === "entrar" ? undefined : 8}
+                  value={senha} onChange={(e) => setSenha(e.target.value)} required />
+                {tela !== "entrar" && <span className="input-hint">Use pelo menos 8 caracteres.</span>}
+              </div>
+            )}
+            <button type="submit" className="btn-login" disabled={enviando}>
+              {tela === "recuperar" ? "Enviar link" : tela === "novaSenha" ? "Salvar senha" : titulos[tela]}
             </button>
           </form>
 
-          <div className="login-extra-actions">
-            {!erro ? (
-              <button
-                type="button"
-                className="link-teste"
-                onClick={testarCredenciaisInvalidas}
-              >
-                Testar credenciais inválidas
-              </button>
-            ) : (
-              <button
-                type="button"
-                className="link-corrigir"
-                onClick={corrigirCredenciais}
-              >
-                Corrigir credenciais
-              </button>
-            )}
-
-            <p className="login-footnote">
-              Acesso de demonstração. Use os dados preenchidos para entrar.
-            </p>
-          </div>
+          {tela !== "novaSenha" && (
+            <div className="login-extra-actions">
+              {tela === "entrar" ? (
+                <>
+                  <button type="button" className="link-teste" disabled={enviando} onClick={() => mudarModo("cadastrar")}>Criar conta</button>
+                  <button type="button" className="link-teste" disabled={enviando} onClick={() => mudarModo("recuperar")}>Esqueci minha senha</button>
+                </>
+              ) : (
+                <button type="button" className="link-teste" disabled={enviando} onClick={() => mudarModo("entrar")}>Voltar ao login</button>
+              )}
+            </div>
+          )}
         </div>
       </div>
     </div>

@@ -1,68 +1,10 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { BibliotecaContext } from "./contextoBiblioteca";
-import { dadosIniciaisEmprestimos, dadosIniciaisLivros, dadosIniciaisUsuarios } from "./dadosIniciais";
+import { supabase } from "../supabase";
 import { converterDataBR, dataBR } from "./datas";
 
-const chave = "bibliotech_biblioteca";
-
-function lerDados(chaveStorage) {
-  try {
-    return JSON.parse(localStorage.getItem(chaveStorage));
-  } catch {
-    return null;
-  }
-}
-
-function carregarBiblioteca() {
-  const salva = lerDados(chave);
-  if (salva) return salva;
-
-  const livrosLegados = lerDados("bibliotech_livros");
-  const emprestimosLegados = lerDados("bibliotech_emprestimos");
-  const livros = Array.isArray(livrosLegados) ? livrosLegados : dadosIniciaisLivros;
-  const emprestimos = (Array.isArray(emprestimosLegados) ? emprestimosLegados : dadosIniciaisEmprestimos)
-    .map((item, indice) => ({
-      ...item,
-      registroId: item.registroId || `legado-${indice}`,
-      matricula: item.leitor === "Rafael Almeida" && item.matricula === "USR-0031"
-        ? "USR-0027"
-        : item.matricula,
-    }));
-
-  // Recupera empréstimos antigos que só estavam registrados no exemplar.
-  for (const livro of livros) {
-    const atual = livro.emprestimoAtual;
-    if (!atual || livro.status === "Disponível" || emprestimos.some((item) => item.id === livro.id)) continue;
-    const matricula = dadosIniciaisUsuarios.find((usuario) => usuario.nome === atual.leitor)?.id || "USR-0065";
-    emprestimos.push({
-      registroId: `legado-exemplar-${livro.id}`,
-      id: livro.id,
-      livro: livro.titulo,
-      autor: livro.autor,
-      leitor: atual.leitor,
-      matricula,
-      retirada: atual.retirada,
-      devolucaoPrevista: atual.devolucao,
-      situacao: "Emprestado",
-    });
-  }
-
-  const usuarios = [...dadosIniciaisUsuarios];
-  const acervo = [...livros];
-  for (const item of emprestimos) {
-    if (!Array.isArray(livrosLegados) && !acervo.some((livro) => livro.id === item.id)) {
-      acervo.push({ id: item.id, titulo: item.livro, autor: item.autor, categoria: "Literatura" });
-    }
-    if (!usuarios.some((usuario) => usuario.id === item.matricula)) {
-      usuarios.push({ id: item.matricula, nome: item.leitor, perfil: "Leitor", situacao: "Ativo" });
-    }
-  }
-
-  return { livros: acervo, emprestimos, usuarios, alteracoes: [], lidas: {} };
-}
-
-function movimentacao(id, titulo, subtitulo, tipo, data, observacoes) {
-  return { id, titulo, subtitulo, movimentacao: tipo, data, responsavel: "Helena Martins", observacoes };
+function movimentacao(id, titulo, subtitulo, tipo, data, responsavel, observacoes) {
+  return { id, titulo, subtitulo, movimentacao: tipo, data, responsavel, observacoes };
 }
 
 function montarNotificacoes(emprestimos, alteracoes, hoje) {
@@ -88,13 +30,21 @@ function montarNotificacoes(emprestimos, alteracoes, hoje) {
   return [...avisos, ...cadastros];
 }
 
-export function BibliotecaProvider({ children }) {
-  const [dados, setDados] = useState(carregarBiblioteca);
+export function BibliotecaProvider({ children, responsavel }) {
+  const [registro, setRegistro] = useState(null);
+  const [erro, setErro] = useState("");
+  const gravando = useRef(false);
   const [dataAtual, setDataAtual] = useState(() => dataBR());
 
   useEffect(() => {
-    localStorage.setItem(chave, JSON.stringify(dados));
-  }, [dados]);
+    let ativo = true;
+    supabase.from("biblioteca").select("dados,versao").eq("id", 1).single().then(({ data, error }) => {
+      if (!ativo) return;
+      if (error) setErro("Não foi possível abrir os dados da biblioteca. Recarregue a página.");
+      else setRegistro(data);
+    });
+    return () => { ativo = false; };
+  }, []);
 
   useEffect(() => {
     const atualizarData = () => setDataAtual(dataBR());
@@ -105,6 +55,42 @@ export function BibliotecaProvider({ children }) {
       window.removeEventListener("focus", atualizarData);
     };
   }, []);
+
+  if (!registro) return erro ? <p role="alert">{erro}</p> : <p role="status">Carregando a biblioteca…</p>;
+  const { dados, versao } = registro;
+
+  async function gravar(alterar) {
+    if (gravando.current) return false;
+    const atualizados = alterar(dados);
+    if (!atualizados) {
+      setErro("Os dados mudaram ou a operação já foi registrada. Confira os registros e tente novamente.");
+      return false;
+    }
+
+    gravando.current = true;
+    setErro("");
+    try {
+      const { data, error } = await supabase.from("biblioteca")
+        .update({ dados: atualizados, versao: versao + 1 })
+        .eq("id", 1).eq("versao", versao).select("dados,versao").maybeSingle();
+      if (error) throw error;
+      if (!data) {
+        const { data: recente, error: falha } = await supabase.from("biblioteca")
+          .select("dados,versao").eq("id", 1).single();
+        if (falha) throw falha;
+        setRegistro(recente);
+        setErro("Outro administrador alterou os dados. Confira os registros atualizados e tente novamente.");
+        return false;
+      }
+      setRegistro(data);
+      return true;
+    } catch {
+      setErro("Não foi possível gravar. Confira a conexão e tente novamente.");
+      return false;
+    } finally {
+      gravando.current = false;
+    }
+  }
 
   const hoje = converterDataBR(dataAtual);
   const emprestimos = dados.emprestimos.map((item) => {
@@ -138,8 +124,8 @@ export function BibliotecaProvider({ children }) {
       const eventos = [];
       const retirada = converterDataBR(item.retirada);
       const devolucao = converterDataBR(item.dataDevolucao);
-      if (retirada) eventos.push(movimentacao(`${item.registroId}-retirada`, item.livro, item.leitor, "Empréstimo", retirada.getTime()));
-      if (devolucao) eventos.push(movimentacao(`${item.registroId}-devolucao`, item.livro, item.leitor, "Devolução", devolucao.getTime(), item.observacoes));
+      if (retirada) eventos.push(movimentacao(`${item.registroId}-retirada`, item.livro, item.leitor, "Empréstimo", retirada.getTime(), item.responsavel || "—"));
+      if (devolucao) eventos.push(movimentacao(`${item.registroId}-devolucao`, item.livro, item.leitor, "Devolução", devolucao.getTime(), item.responsavelDevolucao || "—", item.observacoes));
       return eventos;
     }),
   ].sort((a, b) => b.data - a.data);
@@ -148,12 +134,19 @@ export function BibliotecaProvider({ children }) {
     .map((item) => ({ ...item, lida: Boolean(dados.lidas[item.id]) }));
 
   function salvarCadastro(colecao, item, tipo) {
-    const evento = movimentacao(crypto.randomUUID(), item.titulo || item.nome, item.id, tipo, Date.now());
-    setDados((prev) => {
+    const evento = movimentacao(crypto.randomUUID(), item.titulo || item.nome, item.id, tipo, Date.now(), responsavel);
+    return gravar((prev) => {
       const registros = prev[colecao];
-      const novaLista = tipo.endsWith("excluído")
+      const removendo = tipo.endsWith("excluído");
+      const editando = tipo === "Cadastro atualizado";
+      const existe = registros.some((registro) => registro.id === item.id);
+      if ((removendo || editando) !== existe) return null;
+      if (removendo && prev.emprestimos.some((emp) => emp.situacao !== "Devolvido" &&
+        (colecao === "livros" ? emp.id : emp.matricula) === item.id)) return null;
+
+      const novaLista = removendo
         ? registros.filter((registro) => registro.id !== item.id)
-        : tipo === "Cadastro atualizado"
+        : editando
           ? registros.map((registro) => registro.id === item.id ? item : registro)
           : [item, ...registros];
       return { ...prev, [colecao]: novaLista, alteracoes: [evento, ...prev.alteracoes] };
@@ -161,30 +154,35 @@ export function BibliotecaProvider({ children }) {
   }
 
   function registrarEmprestimo(item) {
-    setDados((prev) => {
+    return gravar((prev) => {
       const abertos = prev.emprestimos.filter((emp) => emp.situacao !== "Devolvido");
       if (abertos.some((emp) => emp.id === item.id) ||
           abertos.filter((emp) => emp.matricula === item.matricula).length >= 3 ||
           !prev.livros.some((livro) => livro.id === item.id) ||
-          !prev.usuarios.some((usuario) => usuario.id === item.matricula && usuario.situacao === "Ativo")) return prev;
+          !prev.usuarios.some((usuario) => usuario.id === item.matricula && usuario.situacao === "Ativo")) return null;
 
-      return { ...prev, emprestimos: [item, ...prev.emprestimos] };
+      return { ...prev, emprestimos: [{ ...item, responsavel }, ...prev.emprestimos] };
     });
   }
 
   function registrarDevolucao(registroId, dataDevolucao, observacoes) {
-    setDados((prev) => ({
-      ...prev,
-      emprestimos: prev.emprestimos.map((item) =>
-        item.registroId === registroId && item.situacao !== "Devolvido"
-          ? { ...item, situacao: "Devolvido", dataDevolucao, observacoes }
-          : item),
-    }));
+    return gravar((prev) => {
+      const indice = prev.emprestimos.findIndex((item) =>
+        item.registroId === registroId && item.situacao !== "Devolvido",
+      );
+      if (indice === -1) return null;
+      const emprestimos = [...prev.emprestimos];
+      emprestimos[indice] = {
+        ...emprestimos[indice], situacao: "Devolvido", dataDevolucao, observacoes,
+        responsavelDevolucao: responsavel,
+      };
+      return { ...prev, emprestimos };
+    });
   }
 
   function marcarNotificacoesLidas(ids) {
     const marcadas = Object.fromEntries(ids.map((id) => [id, true]));
-    setDados((prev) => ({ ...prev, lidas: { ...prev.lidas, ...marcadas } }));
+    return gravar((prev) => ({ ...prev, lidas: { ...prev.lidas, ...marcadas } }));
   }
 
   return (
@@ -192,6 +190,7 @@ export function BibliotecaProvider({ children }) {
       livros, usuarios, emprestimos, historico, notificacoes,
       salvarCadastro, registrarEmprestimo, registrarDevolucao, marcarNotificacoesLidas,
     }}>
+      {erro && <p role="alert">{erro}</p>}
       {children}
     </BibliotecaContext.Provider>
   );

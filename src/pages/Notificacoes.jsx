@@ -13,7 +13,7 @@ export function Notificacoes() {
       <div className="noti-header-block">
         <h1 className="noti-title">Notificações</h1>
         <p className="noti-subtitle">
-          Novidades e pendências que merecem sua atenção.
+          Consulte os prazos de devolução e os novos cadastros.
         </p>
       </div>
 

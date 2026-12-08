@@ -67,7 +67,7 @@ export function Acervo() {
     setTela("formulario");
   };
 
-  const handleSalvarLivro = (e) => {
+  const handleSalvarLivro = async (e) => {
     e.preventDefault();
 
     const id = codigo.trim().toUpperCase();
@@ -96,16 +96,16 @@ export function Acervo() {
       descricao: descricao.trim(),
     };
 
-    salvarCadastro("livros", dadosLivro, modoEdicao ? "Cadastro atualizado" : "Livro cadastrado");
+    if (!await salvarCadastro("livros", dadosLivro, modoEdicao ? "Cadastro atualizado" : "Livro cadastrado")) return;
     setLivroSelecionado(dadosLivro);
     setTela("sucesso-salvo");
   };
 
-  const handleExcluirLivro = () => {
+  const handleExcluirLivro = async () => {
     if (livroSelecionado.status !== "Disponível" ||
         !window.confirm(`Excluir o exemplar "${livroSelecionado.titulo}"?`)) return;
 
-    salvarCadastro("livros", livroSelecionado, "Livro excluído");
+    if (!await salvarCadastro("livros", livroSelecionado, "Livro excluído")) return;
     setTela("sucesso-excluido");
   };
 
@@ -261,7 +261,7 @@ export function Acervo() {
             <p className="acervo-subtitle">
               {modoEdicao
                 ? "Atualize as informações bibliográficas e os dados do exemplar."
-                : "Cadastre uma obra e seu exemplar no acervo."}
+                : "Informe os dados do livro e o código do exemplar."}
             </p>
           </div>
         </div>
@@ -428,8 +428,7 @@ export function Acervo() {
     return (
       <div className="acervo-page">
         <div className="acervo-header-block">
-          <h1 className="acervo-title">Tudo certo</h1>
-          <p className="acervo-subtitle">Ação concluída com segurança.</p>
+          <h1 className="acervo-title">Acervo</h1>
         </div>
 
         <div className="sucesso-card">
@@ -450,7 +449,7 @@ export function Acervo() {
 
           <h2 className="sucesso-titulo">Livro salvo com sucesso</h2>
           <p className="sucesso-descricao">
-            As informações bibliográficas e os dados do exemplar foram salvos.
+            {livroSelecionado.titulo} foi salvo com o código {livroSelecionado.id}.
           </p>
 
           <div className="sucesso-acoes-coluna">
@@ -479,8 +478,7 @@ export function Acervo() {
     return (
       <div className="acervo-page">
         <div className="acervo-header-block">
-          <h1 className="acervo-title">Tudo certo</h1>
-          <p className="acervo-subtitle">Ação concluída com segurança.</p>
+          <h1 className="acervo-title">Acervo</h1>
         </div>
 
         <div className="sucesso-card">

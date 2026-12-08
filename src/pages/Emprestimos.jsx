@@ -35,7 +35,7 @@ export function Emprestimos() {
     setTela("novo");
   };
 
-  const handleConfirmarEmprestimo = (e) => {
+  const handleConfirmarEmprestimo = async (e) => {
     e.preventDefault();
     const retirada = converterDataBR(dataEmprestimo);
     const prazo = converterDataBR(devolucaoPrevista);
@@ -62,7 +62,7 @@ export function Emprestimos() {
       devolucaoPrevista,
       situacao: "Emprestado",
     };
-    registrarEmprestimo(registro);
+    if (!await registrarEmprestimo(registro)) return;
     setItemSelecionado(registro);
     setTela("sucesso-emprestimo");
   };
@@ -75,7 +75,7 @@ export function Emprestimos() {
     setTela("devolucao");
   };
 
-  const handleConfirmarDevolucao = (e) => {
+  const handleConfirmarDevolucao = async (e) => {
     e.preventDefault();
     const entrega = converterDataBR(dataDevolucao);
     const retirada = converterDataBR(itemSelecionado.retirada);
@@ -83,7 +83,7 @@ export function Emprestimos() {
       setErro("Informe uma data válida entre a retirada e hoje.");
       return;
     }
-    registrarDevolucao(itemSelecionado.registroId, dataDevolucao, observacoes.trim());
+    if (!await registrarDevolucao(itemSelecionado.registroId, dataDevolucao, observacoes.trim())) return;
     setTela("sucesso-devolucao");
   };
 
@@ -107,7 +107,7 @@ export function Emprestimos() {
           <div className="emp-header-block">
             <h1 className="emp-title">Novo empréstimo</h1>
             <p className="emp-subtitle">
-              Conecte um livro a uma nova história.
+              Selecione o leitor, o exemplar e a data de devolução.
             </p>
           </div>
         </div>
@@ -231,8 +231,7 @@ export function Emprestimos() {
     return (
       <div className="emprestimos-page">
         <div className="emp-header-block">
-          <h1 className="emp-title">Tudo certo</h1>
-          <p className="emp-subtitle">Ação concluída com segurança.</p>
+          <h1 className="emp-title">Empréstimos</h1>
         </div>
 
         <div className="sucesso-card">
@@ -253,9 +252,8 @@ export function Emprestimos() {
 
           <h2 className="sucesso-titulo">Empréstimo registrado!</h2>
           <p className="sucesso-descricao">
-            {livroSelecionado} agora está emprestado para{" "}
-            {usuarioSelecionado.split(" · ")[0]}. Devolução prevista:{" "}
-            {devolucaoPrevista}.
+            {itemSelecionado.livro} foi emprestado a {itemSelecionado.leitor}. O prazo de
+            devolução é {itemSelecionado.devolucaoPrevista}.
           </p>
 
           <div className="sucesso-acoes-coluna">
@@ -264,7 +262,7 @@ export function Emprestimos() {
               className="btn-primario"
               onClick={() => navigate("/acervo")}
             >
-              Ver acervo atualizado
+              Ver acervo
             </button>
             <button
               type="button"
@@ -295,7 +293,7 @@ export function Emprestimos() {
           <div className="emp-header-block">
             <h1 className="emp-title">Registrar devolução</h1>
             <p className="emp-subtitle">
-              Confira o exemplar antes de confirmar a entrada.
+              Informe a data em que o exemplar foi entregue.
             </p>
           </div>
         </div>
@@ -382,8 +380,7 @@ export function Emprestimos() {
     return (
       <div className="emprestimos-page">
         <div className="emp-header-block">
-          <h1 className="emp-title">Tudo certo</h1>
-          <p className="emp-subtitle">Ação concluída com segurança.</p>
+          <h1 className="emp-title">Empréstimos</h1>
         </div>
 
         <div className="sucesso-card">
@@ -404,8 +401,7 @@ export function Emprestimos() {
 
           <h2 className="sucesso-titulo">Devolução registrada!</h2>
           <p className="sucesso-descricao">
-            {itemSelecionado.livro} · {itemSelecionado.id} foi devolvido por{" "}
-            {itemSelecionado.leitor} e já está disponível no acervo.
+            {itemSelecionado.livro} foi devolvido em {dataDevolucao} e já está disponível no acervo.
           </p>
 
           <div className="sucesso-acoes-coluna">

@@ -111,3 +111,39 @@
   padding: 12px 14px 0;
   margin: 0;
 }
+.sidebar {
+  overflow-y: auto;
+}
+
+.sidebar-toggle {
+  display: none;
+}
+
+@media (max-width: 850px) {
+  .sidebar {
+    position: static;
+    width: auto;
+    height: auto;
+    padding: 10px 16px;
+  }
+
+  .sidebar-toggle {
+    display: block;
+    align-self: flex-start;
+    padding: 8px 12px;
+    color: inherit;
+    background: transparent;
+    border: 1px solid #8faea4;
+    border-radius: 8px;
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .sidebar:not(.sidebar-aberta) > :is(.sidebar-top, .sidebar-bottom) {
+    display: none;
+  }
+
+  .sidebar .brand {
+    margin-top: 16px;
+  }
+}

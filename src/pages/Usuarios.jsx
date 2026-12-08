@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { useBiblioteca } from "./contextoBiblioteca";
 import { mascaraCPF, mascaraData, mascaraTelefone } from "./mascaras";
 import { converterDataBR, dataBR } from "./datas";
@@ -8,9 +8,15 @@ import "./Usuarios.css";
 export function Usuarios() {
   const navigate = useNavigate();
   const { usuarios, salvarCadastro } = useBiblioteca();
+  const { state } = useLocation();
+  const conta = state?.conta;
+  const proximaMatricula = () => {
+    const maiorMatricula = Math.max(0, ...usuarios.map(({ id }) => Number(/^USR-(\d+)$/.exec(id)?.[1]) || 0));
+    return `USR-${String(maiorMatricula + 1).padStart(4, "0")}`;
+  };
 
   // Telas: 'lista' | 'perfil' | 'formulario' | 'sucesso-salvo' | 'confirmar-exclusao' | 'exclusao-bloqueada' | 'sucesso-excluido'
-  const [tela, setTela] = useState("lista");
+  const [tela, setTela] = useState(conta ? "formulario" : "lista");
   const [usuarioSelecionado, setUsuarioSelecionado] = useState(null);
   const [modoEdicao, setModoEdicao] = useState(false);
 
@@ -20,11 +26,11 @@ export function Usuarios() {
   const [situacaoFiltro, setSituacaoFiltro] = useState("Todas");
 
   // Estados do formulário Novo / Editar usuário
-  const [nome, setNome] = useState("");
-  const [email, setEmail] = useState("");
+  const [nome, setNome] = useState(conta?.nome || "");
+  const [email, setEmail] = useState(conta?.email || "");
   const [telefone, setTelefone] = useState("");
   const [cpf, setCpf] = useState("");
-  const [matricula, setMatricula] = useState("");
+  const [matricula, setMatricula] = useState(() => conta ? proximaMatricula() : "");
   const [perfil, setPerfil] = useState("Leitor");
   const [situacao, setSituacao] = useState("Ativo");
   const [dataCadastro, setDataCadastro] = useState(dataBR());
@@ -44,8 +50,7 @@ export function Usuarios() {
     setEmail("");
     setTelefone("");
     setCpf("");
-    const maiorMatricula = Math.max(0, ...usuarios.map(({ id }) => Number(/^USR-(\d+)$/.exec(id)?.[1]) || 0));
-    setMatricula(`USR-${String(maiorMatricula + 1).padStart(4, "0")}`);
+    setMatricula(proximaMatricula());
     setPerfil("Leitor");
     setSituacao("Ativo");
     setDataCadastro(dataBR());
@@ -70,7 +75,7 @@ export function Usuarios() {
     setTela("formulario");
   };
 
-  const handleSalvarUsuario = (e) => {
+  const handleSalvarUsuario = async (e) => {
     e.preventDefault();
 
     const nomeInvalido = !nome.trim();
@@ -79,6 +84,12 @@ export function Usuarios() {
 
     if (nomeInvalido || emailInvalido) {
       setErros({ nome: nomeInvalido, email: emailInvalido });
+      return;
+    }
+
+    if (usuarios.some((usuario) => usuario.id !== usuarioSelecionado?.id &&
+        usuario.email?.toLowerCase() === email.trim().toLowerCase())) {
+      setErroCadastro("Já existe um cadastro com esse e-mail.");
       return;
     }
 
@@ -103,7 +114,7 @@ export function Usuarios() {
       dataCadastro,
     };
 
-    salvarCadastro("usuarios", dadosUsuario, modoEdicao ? "Cadastro atualizado" : "Usuário cadastrado");
+    if (!await salvarCadastro("usuarios", dadosUsuario, modoEdicao ? "Cadastro atualizado" : "Usuário cadastrado")) return;
     setUsuarioSelecionado(dadosUsuario);
     setTela("sucesso-salvo");
   };
@@ -117,9 +128,9 @@ export function Usuarios() {
     }
   };
 
-  const confirmarExclusao = () => {
+  const confirmarExclusao = async () => {
     if (!usuarioSelecionado || usuarioSelecionado.emprestimosAtivos > 0) return;
-    salvarCadastro("usuarios", usuarioSelecionado, "Usuário excluído");
+    if (!await salvarCadastro("usuarios", usuarioSelecionado, "Usuário excluído")) return;
     setTela("sucesso-excluido");
   };
 
@@ -233,7 +244,7 @@ export function Usuarios() {
               {modoEdicao ? "Editar usuário" : "Novo usuário"}
             </h1>
             <p className="usr-subtitle">
-              Mantenha os dados atualizados para facilitar os empréstimos.
+              Preencha os dados de contato e a matrícula.
             </p>
           </div>
         </div>
@@ -393,8 +404,7 @@ export function Usuarios() {
     return (
       <div className="usuarios-page">
         <div className="usr-header-block">
-          <h1 className="usr-title">Tudo certo</h1>
-          <p className="usr-subtitle">Ação concluída com segurança.</p>
+          <h1 className="usr-title">Usuários</h1>
         </div>
 
         <div className="sucesso-card">
@@ -415,8 +425,7 @@ export function Usuarios() {
 
           <h2 className="sucesso-titulo">Cadastro salvo com sucesso</h2>
           <p className="sucesso-descricao">
-            Os dados do usuário foram salvos e já estão disponíveis para
-            consulta.
+            {usuarioSelecionado.nome} · Matrícula {usuarioSelecionado.id}.
           </p>
 
           <div className="sucesso-acoes-coluna">
@@ -555,8 +564,7 @@ export function Usuarios() {
     return (
       <div className="usuarios-page">
         <div className="usr-header-block">
-          <h1 className="usr-title">Tudo certo</h1>
-          <p className="usr-subtitle">Ação concluída com segurança.</p>
+          <h1 className="usr-title">Usuários</h1>
         </div>
 
         <div className="sucesso-card">
@@ -634,7 +642,7 @@ export function Usuarios() {
         <div>
           <h1 className="usr-title">Usuários</h1>
           <p className="usr-subtitle">
-            Pessoas conectadas à leitura. Gerencie cadastros e empréstimos.
+            Consulte os cadastros e os empréstimos de cada leitor.
           </p>
         </div>
 
