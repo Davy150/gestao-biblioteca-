@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { useBiblioteca } from "./contextoBiblioteca";
 import { mascaraCPF, mascaraData, mascaraTelefone } from "./mascaras";
 import { converterDataBR, dataBR } from "./datas";
@@ -8,15 +8,13 @@ import "./Usuarios.css";
 export function Usuarios() {
   const navigate = useNavigate();
   const { usuarios, salvarCadastro } = useBiblioteca();
-  const { state } = useLocation();
-  const conta = state?.conta;
   const proximaMatricula = () => {
     const maiorMatricula = Math.max(0, ...usuarios.map(({ id }) => Number(/^USR-(\d+)$/.exec(id)?.[1]) || 0));
     return `USR-${String(maiorMatricula + 1).padStart(4, "0")}`;
   };
 
   // Telas: 'lista' | 'perfil' | 'formulario' | 'sucesso-salvo' | 'confirmar-exclusao' | 'exclusao-bloqueada' | 'sucesso-excluido'
-  const [tela, setTela] = useState(conta ? "formulario" : "lista");
+  const [tela, setTela] = useState("lista");
   const [usuarioSelecionado, setUsuarioSelecionado] = useState(null);
   const [modoEdicao, setModoEdicao] = useState(false);
 
@@ -26,11 +24,11 @@ export function Usuarios() {
   const [situacaoFiltro, setSituacaoFiltro] = useState("Todas");
 
   // Estados do formulário Novo / Editar usuário
-  const [nome, setNome] = useState(conta?.nome || "");
-  const [email, setEmail] = useState(conta?.email || "");
+  const [nome, setNome] = useState("");
+  const [email, setEmail] = useState("");
   const [telefone, setTelefone] = useState("");
   const [cpf, setCpf] = useState("");
-  const [matricula, setMatricula] = useState(() => conta ? proximaMatricula() : "");
+  const [matricula, setMatricula] = useState("");
   const [perfil, setPerfil] = useState("Leitor");
   const [situacao, setSituacao] = useState("Ativo");
   const [dataCadastro, setDataCadastro] = useState(dataBR());
@@ -75,12 +73,12 @@ export function Usuarios() {
     setTela("formulario");
   };
 
-  const handleSalvarUsuario = async (e) => {
+  const handleSalvarUsuario = (e) => {
     e.preventDefault();
 
     const nomeInvalido = !nome.trim();
     const emailInvalido =
-      !email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
+      !email.trim() || !/^[^\s@]+@example\.(com|org|net)$/i.test(email.trim());
 
     if (nomeInvalido || emailInvalido) {
       setErros({ nome: nomeInvalido, email: emailInvalido });
@@ -114,7 +112,7 @@ export function Usuarios() {
       dataCadastro,
     };
 
-    if (!await salvarCadastro("usuarios", dadosUsuario, modoEdicao ? "Cadastro atualizado" : "Usuário cadastrado")) return;
+    if (!salvarCadastro("usuarios", dadosUsuario, modoEdicao ? "Cadastro atualizado" : "Usuário cadastrado")) return;
     setUsuarioSelecionado(dadosUsuario);
     setTela("sucesso-salvo");
   };
@@ -128,9 +126,9 @@ export function Usuarios() {
     }
   };
 
-  const confirmarExclusao = async () => {
+  const confirmarExclusao = () => {
     if (!usuarioSelecionado || usuarioSelecionado.emprestimosAtivos > 0) return;
-    if (!await salvarCadastro("usuarios", usuarioSelecionado, "Usuário excluído")) return;
+    if (!salvarCadastro("usuarios", usuarioSelecionado, "Usuário excluído")) return;
     setTela("sucesso-excluido");
   };
 
@@ -244,7 +242,7 @@ export function Usuarios() {
               {modoEdicao ? "Editar usuário" : "Novo usuário"}
             </h1>
             <p className="usr-subtitle">
-              Preencha os dados de contato e a matrícula.
+              Use dados fictícios para simular o cadastro de um leitor.
             </p>
           </div>
         </div>
@@ -294,7 +292,7 @@ export function Usuarios() {
                 />
                 {erros.email ? (
                   <span className="campo-erro">
-                    Informe um e-mail válido, como nome@exemplo.com.
+                    Use um e-mail fictício, como leitor@example.com.
                   </span>
                 ) : (
                   <span className="campo-ajuda">Use um e-mail válido.</span>

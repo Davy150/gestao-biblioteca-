@@ -103,10 +103,6 @@ export function Sidebar({ onSair }) {
             <span>Usuários</span>
           </NavLink>
 
-          <NavLink to="/contas" className={({ isActive }) => isActive ? "nav-item active" : "nav-item"}>
-            Contas confirmadas
-          </NavLink>
-
           <NavLink
             to="/emprestimos"
             className={({ isActive }) =>

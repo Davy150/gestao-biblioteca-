@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { BibliotecaContext } from "./contextoBiblioteca";
-import { supabase } from "../supabase";
+import { dadosIniciaisEmprestimos, dadosIniciaisLivros, dadosIniciaisUsuarios } from "./dadosIniciais";
 import { converterDataBR, dataBR } from "./datas";
 
 function movimentacao(id, titulo, subtitulo, tipo, data, responsavel, observacoes) {
@@ -31,20 +31,16 @@ function montarNotificacoes(emprestimos, alteracoes, hoje) {
 }
 
 export function BibliotecaProvider({ children, responsavel }) {
-  const [registro, setRegistro] = useState(null);
+  const [dados, setDados] = useState(() => ({
+    livros: dadosIniciaisLivros,
+    usuarios: dadosIniciaisUsuarios,
+    emprestimos: dadosIniciaisEmprestimos,
+    alteracoes: [],
+    lidas: {},
+  }));
+  const dadosAtuais = useRef(dados);
   const [erro, setErro] = useState("");
-  const gravando = useRef(false);
   const [dataAtual, setDataAtual] = useState(() => dataBR());
-
-  useEffect(() => {
-    let ativo = true;
-    supabase.from("biblioteca").select("dados,versao").eq("id", 1).single().then(({ data, error }) => {
-      if (!ativo) return;
-      if (error) setErro("Não foi possível abrir os dados da biblioteca. Recarregue a página.");
-      else setRegistro(data);
-    });
-    return () => { ativo = false; };
-  }, []);
 
   useEffect(() => {
     const atualizarData = () => setDataAtual(dataBR());
@@ -56,40 +52,17 @@ export function BibliotecaProvider({ children, responsavel }) {
     };
   }, []);
 
-  if (!registro) return erro ? <p role="alert">{erro}</p> : <p role="status">Carregando a biblioteca…</p>;
-  const { dados, versao } = registro;
-
-  async function gravar(alterar) {
-    if (gravando.current) return false;
-    const atualizados = alterar(dados);
+  function gravar(alterar) {
+    const atualizados = alterar(dadosAtuais.current);
     if (!atualizados) {
-      setErro("Os dados mudaram ou a operação já foi registrada. Confira os registros e tente novamente.");
+      setErro("Confira se o registro existe e se a operação pode ser feita.");
       return false;
     }
 
-    gravando.current = true;
+    dadosAtuais.current = atualizados;
+    setDados(atualizados);
     setErro("");
-    try {
-      const { data, error } = await supabase.from("biblioteca")
-        .update({ dados: atualizados, versao: versao + 1 })
-        .eq("id", 1).eq("versao", versao).select("dados,versao").maybeSingle();
-      if (error) throw error;
-      if (!data) {
-        const { data: recente, error: falha } = await supabase.from("biblioteca")
-          .select("dados,versao").eq("id", 1).single();
-        if (falha) throw falha;
-        setRegistro(recente);
-        setErro("Outro administrador alterou os dados. Confira os registros atualizados e tente novamente.");
-        return false;
-      }
-      setRegistro(data);
-      return true;
-    } catch {
-      setErro("Não foi possível gravar. Confira a conexão e tente novamente.");
-      return false;
-    } finally {
-      gravando.current = false;
-    }
+    return true;
   }
 
   const hoje = converterDataBR(dataAtual);

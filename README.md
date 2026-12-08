@@ -1,37 +1,22 @@
 # BiblioTech
 
-Sistema de gestão de biblioteca em React e Vite. A versão online usa o Supabase para autenticar as contas e guardar os dados da biblioteca.
+Demonstração de um sistema de biblioteca em React e Vite. O acervo e os leitores de exemplo vêm do arquivo `src/pages/dadosIniciais.js`.
 
-## Configurar uma biblioteca
+## Abrir no computador
 
-1. Crie um projeto no [painel do Supabase](https://supabase.com/dashboard). No projeto, abra **SQL Editor**, cole o conteúdo de `supabase/bibliotech.sql` e execute.
-2. Em **Authentication**, habilite o provedor de e-mail, o cadastro de usuários e a opção **Confirm email**. Para enviar confirmações e links de recuperação a usuários fora da equipe do projeto, configure um **SMTP próprio** em **Authentication → Emails → SMTP Settings**. O serviço padrão de e-mail do Supabase é voltado a testes com a equipe do projeto. [Configuração de SMTP](https://supabase.com/docs/guides/auth/auth-smtp)
-3. Em **Authentication → URL Configuration**, defina **Site URL** como o endereço HTTPS onde o BiblioTech será publicado. Adicione os endereços de retorno autorizados do site, incluindo `/redefinir-senha`. Para testar no seu computador, adicione também `http://localhost:5173` e `http://localhost:5173/redefinir-senha`.
-4. Copie `.env.example` para `.env.local` e preencha `VITE_SUPABASE_URL` e `VITE_SUPABASE_PUBLISHABLE_KEY` com a URL e a chave **publishable** do projeto. Use somente a chave pública no frontend. As chaves secretas e `service_role` ficam no servidor.
-5. Instale as dependências e inicie o site.
+Na pasta do projeto, execute:
 
-   ```sh
-   npm ci
-   npm run dev
-   ```
-
-## Dar acesso ao primeiro administrador
-
-Crie a conta pelo BiblioTech e confirme o e-mail. Na tela **Authentication → Users** do Supabase, confira o e-mail e copie o UID dessa conta. Em **SQL Editor**, execute o comando abaixo substituindo `UID_DA_CONTA` pelo UID copiado. Saia do BiblioTech e entre novamente.
-
-```sql
-insert into private.biblioteca_admins (usuario_id)
-select id from auth.users
-where id = 'UID_DA_CONTA'::uuid and email_confirmed_at is not null
-on conflict do nothing;
+```sh
+npm ci
+npm run dev
 ```
 
-- A conta de leitor acessa o catálogo. Em **Contas confirmadas**, o administrador pode abrir o formulário de cadastro da biblioteca com o nome e e-mail já preenchidos.
-- A área de administração concentra acervo, leitores, empréstimos, devoluções, histórico e notificações. O servidor confere a permissão antes de liberar dados administrativos ou aceitar gravações.
-- O banco começa vazio. Os dados de demonstração guardados no navegador pela versão anterior continuam naquele navegador e não são enviados ao Supabase automaticamente.
+No Windows, use `npm.cmd ci` e `npm.cmd run dev` se o PowerShell bloquear o comando `npm`. Abra o endereço mostrado ao lado de **Local**.
 
-## Publicar para acessar de outro computador
+## Demonstrar
 
-Execute `npm run build` com a URL e a chave pública configuradas no ambiente da hospedagem. Publique a pasta `dist` em um endereço HTTPS. Configure o servidor para entregar `index.html` nas rotas do aplicativo, incluindo `/redefinir-senha` e `/admin`. Confirme que o endereço de produção está incluído nas URLs autorizadas do Supabase e teste o cadastro e a recuperação de senha com um e-mail seu.
+- Para abrir o catálogo, preencha o e-mail com um exemplo como `leitor@example.com` e clique em **Ver catálogo**. O formulário confere o formato e descarta o endereço.
+- Use **Demonstrar administração** para abrir o painel e experimentar cadastro, empréstimo, devolução, histórico e notificações com dados fictícios.
+- As operações ficam na memória da aba. Recarregue a página para voltar aos dados iniciais.
 
-`npm run lint` verifica o código. `npm run build` gera a versão para publicação.
+A demonstração funciona sem banco de dados, serviço de login ou configuração de ambiente. Os dois modos são para apresentação, e o botão de administração fica disponível na tela inicial.

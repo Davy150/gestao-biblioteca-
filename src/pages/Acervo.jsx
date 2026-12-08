@@ -67,7 +67,7 @@ export function Acervo() {
     setTela("formulario");
   };
 
-  const handleSalvarLivro = async (e) => {
+  const handleSalvarLivro = (e) => {
     e.preventDefault();
 
     const id = codigo.trim().toUpperCase();
@@ -96,16 +96,16 @@ export function Acervo() {
       descricao: descricao.trim(),
     };
 
-    if (!await salvarCadastro("livros", dadosLivro, modoEdicao ? "Cadastro atualizado" : "Livro cadastrado")) return;
+    if (!salvarCadastro("livros", dadosLivro, modoEdicao ? "Cadastro atualizado" : "Livro cadastrado")) return;
     setLivroSelecionado(dadosLivro);
     setTela("sucesso-salvo");
   };
 
-  const handleExcluirLivro = async () => {
+  const handleExcluirLivro = () => {
     if (livroSelecionado.status !== "Disponível" ||
         !window.confirm(`Excluir o exemplar "${livroSelecionado.titulo}"?`)) return;
 
-    if (!await salvarCadastro("livros", livroSelecionado, "Livro excluído")) return;
+    if (!salvarCadastro("livros", livroSelecionado, "Livro excluído")) return;
     setTela("sucesso-excluido");
   };
 

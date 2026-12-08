@@ -35,7 +35,7 @@ export function Emprestimos() {
     setTela("novo");
   };
 
-  const handleConfirmarEmprestimo = async (e) => {
+  const handleConfirmarEmprestimo = (e) => {
     e.preventDefault();
     const retirada = converterDataBR(dataEmprestimo);
     const prazo = converterDataBR(devolucaoPrevista);
@@ -62,7 +62,7 @@ export function Emprestimos() {
       devolucaoPrevista,
       situacao: "Emprestado",
     };
-    if (!await registrarEmprestimo(registro)) return;
+    if (!registrarEmprestimo(registro)) return;
     setItemSelecionado(registro);
     setTela("sucesso-emprestimo");
   };
@@ -75,7 +75,7 @@ export function Emprestimos() {
     setTela("devolucao");
   };
 
-  const handleConfirmarDevolucao = async (e) => {
+  const handleConfirmarDevolucao = (e) => {
     e.preventDefault();
     const entrega = converterDataBR(dataDevolucao);
     const retirada = converterDataBR(itemSelecionado.retirada);
@@ -83,7 +83,7 @@ export function Emprestimos() {
       setErro("Informe uma data válida entre a retirada e hoje.");
       return;
     }
-    if (!await registrarDevolucao(itemSelecionado.registroId, dataDevolucao, observacoes.trim())) return;
+    if (!registrarDevolucao(itemSelecionado.registroId, dataDevolucao, observacoes.trim())) return;
     setTela("sucesso-devolucao");
   };
 
