@@ -1,245 +1,96 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { useBiblioteca } from "./Biblioteca";
+import { useLocation, useNavigate } from "react-router-dom";
+import { useBiblioteca } from "./contextoBiblioteca";
+import { mascaraData } from "./mascaras";
+import { adicionarDias, converterDataBR, dataBR } from "./datas";
 import "./Emprestimos.css";
-
-const livrosPadrao = [
-  {
-    id: "LIT-001",
-    titulo: "Dom Casmurro",
-    autor: "Machado de Assis",
-    localizacao: "Estante A · Prateleira 03",
-    status: "Disponível",
-  },
-  {
-    id: "LIT-003",
-    titulo: "A hora da estrela",
-    autor: "Clarice Lispector",
-    localizacao: "Estante B · Prateleira 01",
-    status: "Disponível",
-  },
-  {
-    id: "INF-018",
-    titulo: "O pequeno príncipe",
-    autor: "Antoine de Saint-Exupéry",
-    localizacao: "Estante D · Prateleira 02",
-    status: "Disponível",
-  },
-  {
-    id: "BIO-012",
-    titulo: "Quarto de despejo",
-    autor: "Carolina Maria de Jesus",
-    localizacao: "Estante C · Prateleira 02",
-    status: "Disponível",
-  },
-];
-
-const emprestimosPadrao = [
-  {
-    id: "LIT-002",
-    livro: "Torto arado",
-    autor: "Itamar Vieira Junior",
-    leitor: "Mariana Costa",
-    matricula: "USR-0042",
-    retirada: "18 jun 2025",
-    devolucaoPrevista: "25 jun 2025",
-    situacao: "Emprestado",
-  },
-  {
-    id: "LIT-004",
-    livro: "Capitães da areia",
-    autor: "Jorge Amado",
-    leitor: "João Pedro Lima",
-    matricula: "USR-0031",
-    retirada: "08 jun 2025",
-    devolucaoPrevista: "15 jun 2025",
-    situacao: "Em atraso",
-  },
-  {
-    id: "HIS-009",
-    livro: "Sapiens",
-    autor: "Yuval Noah Harari",
-    leitor: "Rafael Almeida",
-    matricula: "USR-0027",
-    retirada: "20 jun 2025",
-    devolucaoPrevista: "27 jun 2025",
-    situacao: "Emprestado",
-  },
-  {
-    id: "LIT-015",
-    livro: "1984",
-    autor: "George Orwell",
-    leitor: "Lucas Ferreira",
-    matricula: "USR-0051",
-    retirada: "09 jun 2025",
-    devolucaoPrevista: "16 jun 2025",
-    situacao: "Em atraso",
-  },
-  {
-    id: "LIT-019",
-    livro: "O cortiço",
-    autor: "Aluísio Azevedo",
-    leitor: "Beatriz Souza",
-    matricula: "USR-0063",
-    retirada: "10 jun 2025",
-    devolucaoPrevista: "17 jun 2025",
-    situacao: "Em atraso",
-  },
-];
-
-function formatarData(valor) {
-  const nums = valor.replace(/\D/g, "").slice(0, 8);
-  if (nums.length <= 2) return nums;
-  if (nums.length <= 4) return `${nums.slice(0, 2)}/${nums.slice(2)}`;
-  return `${nums.slice(0, 2)}/${nums.slice(2, 4)}/${nums.slice(4)}`;
-}
-
-function converterDataBR(dataStr) {
-  const partes = dataStr.split("/");
-  if (partes.length !== 3 || partes[2].length !== 4) return null;
-  const [dia, mes, ano] = partes.map(Number);
-  return new Date(ano, mes - 1, dia);
-}
 
 export function Emprestimos() {
   const navigate = useNavigate();
-  const biblioteca = useBiblioteca?.() || {};
+  const { state } = useLocation();
+  const { livros, usuarios, emprestimos: registros, registrarEmprestimo, registrarDevolucao } = useBiblioteca();
+  const livrosDisponiveis = livros.filter((livro) => livro.status === "Disponível");
+  const leitores = usuarios.filter((usuario) => usuario.situacao === "Ativo" && usuario.emprestimosAtivos < 3);
+  const devolucaoInicial = registros.find((item) => item.registroId === state?.devolucao && item.situacao !== "Devolvido");
 
-  const [livrosLocais, setLivrosLocais] = useState(
-    biblioteca.livros && biblioteca.livros.length > 0
-      ? biblioteca.livros
-      : livrosPadrao,
-  );
-
-  const [registrosLocais, setRegistrosLocais] = useState(
-    biblioteca.emprestimos && biblioteca.emprestimos.length > 0
-      ? biblioteca.emprestimos
-      : emprestimosPadrao,
-  );
-
-  const livros =
-    biblioteca.livros && biblioteca.livros.length > 0
-      ? biblioteca.livros
-      : livrosLocais;
-
-  const registros =
-    biblioteca.emprestimos && biblioteca.emprestimos.length > 0
-      ? biblioteca.emprestimos
-      : registrosLocais;
-
-  const livrosDisponiveis = livros.filter((l) => l.status === "Disponível");
-
-  const [abaAtiva, setAbaAtiva] = useState("Ativos");
+  const [abaAtiva, setAbaAtiva] = useState(state?.aba || "Ativos");
   const [busca, setBusca] = useState("");
   const [ordenacao, setOrdenacao] = useState("Vencimento");
-
-  // Telas: 'lista' | 'novo' | 'sucesso-emprestimo' | 'devolucao' | 'sucesso-devolucao'
-  const [tela, setTela] = useState("lista");
-  const [itemSelecionado, setItemSelecionado] = useState(null);
-
-  // Estados do formulário Novo Empréstimo
-  const [usuarioSelecionado, setUsuarioSelecionado] = useState(
-    "Mariana Costa · USR-0042",
-  );
-  const [livroSelecionado, setLivroSelecionado] = useState(
-    "Dom Casmurro · LIT-001",
-  );
-  const [dataEmprestimo, setDataEmprestimo] = useState("18/06/2025");
-  const [devolucaoPrevista, setDevolucaoPrevista] = useState("25/06/2025");
-  const [erroPrazo, setErroPrazo] = useState(false);
-
-  // Estados do formulário Registrar Devolução
-  const [dataDevolucao, setDataDevolucao] = useState("18/06/2025");
-  const [observacoes, setObservacoes] = useState("Exemplar em bom estado.");
+  const [tela, setTela] = useState(devolucaoInicial ? "devolucao" : state?.novo ? "novo" : "lista");
+  const [itemSelecionado, setItemSelecionado] = useState(devolucaoInicial);
+  const [usuarioSelecionado, setUsuarioSelecionado] = useState(leitores[0]?.id || "");
+  const [livroSelecionado, setLivroSelecionado] = useState(livrosDisponiveis[0]?.id || "");
+  const [dataEmprestimo, setDataEmprestimo] = useState(() => dataBR());
+  const [devolucaoPrevista, setDevolucaoPrevista] = useState(() => dataBR(adicionarDias(new Date(), 7)));
+  const [dataDevolucao, setDataDevolucao] = useState(() => dataBR());
+  const [observacoes, setObservacoes] = useState("");
+  const [erro, setErro] = useState("");
 
   const abrirNovoEmprestimo = () => {
-    setErroPrazo(false);
-    if (livrosDisponiveis.length > 0) {
-      setLivroSelecionado(
-        `${livrosDisponiveis[0].titulo} · ${livrosDisponiveis[0].id}`,
-      );
-    }
+    setErro("");
+    setUsuarioSelecionado(leitores[0]?.id || "");
+    setLivroSelecionado(livrosDisponiveis[0]?.id || "");
+    setDataEmprestimo(dataBR());
+    setDevolucaoPrevista(dataBR(adicionarDias(new Date(), 7)));
     setTela("novo");
-  };
-
-  const validarDatas = (inicioStr, fimStr) => {
-    const dtInicio = converterDataBR(inicioStr);
-    const dtFim = converterDataBR(fimStr);
-    if (!dtInicio || !dtFim) return false;
-    return dtFim <= dtInicio;
   };
 
   const handleConfirmarEmprestimo = (e) => {
     e.preventDefault();
-
-    if (erroPrazo || validarDatas(dataEmprestimo, devolucaoPrevista)) {
-      setErroPrazo(true);
+    const retirada = converterDataBR(dataEmprestimo);
+    const prazo = converterDataBR(devolucaoPrevista);
+    if (!retirada || !prazo || prazo <= retirada || retirada > converterDataBR(dataBR())) {
+      setErro("Informe datas válidas. A retirada deve ser até hoje e o prazo deve ser posterior à retirada.");
       return;
     }
 
-    const [tituloLivro, codigoLivro] = livroSelecionado.split(" · ");
-    const [nomeLeitor, matriculaLeitor] = usuarioSelecionado.split(" · ");
-    const livroObj = livros.find((l) => l.id === codigoLivro);
-
-    const novoRegistro = {
-      id: codigoLivro || `LIT-${Math.floor(100 + Math.random() * 900)}`,
-      livro: tituloLivro || "Dom Casmurro",
-      autor: livroObj ? livroObj.autor : "Machado de Assis",
-      leitor: nomeLeitor || "Mariana Costa",
-      matricula: matriculaLeitor || "USR-0042",
-      retirada: dataEmprestimo,
-      devolucaoPrevista: devolucaoPrevista,
-      situacao: "Emprestado",
-    };
-
-    if (typeof biblioteca.registrarEmprestimo === "function") {
-      biblioteca.registrarEmprestimo(novoRegistro);
+    const livro = livrosDisponiveis.find((item) => item.id === livroSelecionado);
+    const leitor = leitores.find((item) => item.id === usuarioSelecionado);
+    if (!livro || !leitor) {
+      setErro("Selecione um exemplar disponível e um usuário ativo com menos de 3 empréstimos.");
+      return;
     }
 
-    setRegistrosLocais((prev) => [novoRegistro, ...prev]);
-    setLivrosLocais((prev) =>
-      prev.map((l) =>
-        l.id === novoRegistro.id ? { ...l, status: "Emprestado" } : l,
-      ),
-    );
-    setItemSelecionado(novoRegistro);
+    const registro = {
+      registroId: crypto.randomUUID(),
+      id: livro.id,
+      livro: livro.titulo,
+      autor: livro.autor,
+      leitor: leitor.nome,
+      matricula: leitor.id,
+      retirada: dataEmprestimo,
+      devolucaoPrevista,
+      situacao: "Emprestado",
+    };
+    registrarEmprestimo(registro);
+    setItemSelecionado(registro);
     setTela("sucesso-emprestimo");
   };
 
   const abrirDevolucao = (item) => {
     setItemSelecionado(item);
-    setDataDevolucao("18/06/2025");
-    setObservacoes("Exemplar em bom estado.");
+    setDataDevolucao(dataBR());
+    setObservacoes("");
+    setErro("");
     setTela("devolucao");
   };
 
   const handleConfirmarDevolucao = (e) => {
     e.preventDefault();
-    if (!itemSelecionado) return;
-
-    if (typeof biblioteca.registrarDevolucao === "function") {
-      biblioteca.registrarDevolucao(itemSelecionado.id);
+    const entrega = converterDataBR(dataDevolucao);
+    const retirada = converterDataBR(itemSelecionado.retirada);
+    if (!entrega || (retirada && entrega < retirada) || entrega > converterDataBR(dataBR())) {
+      setErro("Informe uma data válida entre a retirada e hoje.");
+      return;
     }
-
-    setRegistrosLocais((prev) =>
-      prev.map((reg) =>
-        reg.id === itemSelecionado.id && reg.situacao !== "Devolvido"
-          ? { ...reg, situacao: "Devolvido" }
-          : reg,
-      ),
-    );
-    setLivrosLocais((prev) =>
-      prev.map((l) =>
-        l.id === itemSelecionado.id ? { ...l, status: "Disponível" } : l,
-      ),
-    );
+    registrarDevolucao(itemSelecionado.registroId, dataDevolucao, observacoes.trim());
     setTela("sucesso-devolucao");
   };
 
   // 1. TELA: NOVO EMPRÉSTIMO
   if (tela === "novo") {
     const livroAtualObj = livrosDisponiveis.find(
-      (l) => `${l.titulo} · ${l.id}` === livroSelecionado,
+      (l) => l.id === livroSelecionado,
     );
 
     return (
@@ -272,22 +123,12 @@ export function Emprestimos() {
                   value={usuarioSelecionado}
                   onChange={(e) => setUsuarioSelecionado(e.target.value)}
                 >
-                  <option value="Mariana Costa · USR-0042">
-                    Mariana Costa · USR-0042
-                  </option>
-                  <option value="Ana Beatriz Santos · USR-0018">
-                    Ana Beatriz Santos · USR-0018
-                  </option>
-                  <option value="Rafael Almeida · USR-0027">
-                    Rafael Almeida · USR-0027
-                  </option>
-                  <option value="Gabriel Rocha · USR-0843">
-                    Gabriel Rocha · USR-0843
-                  </option>
+                  {!leitores.length && <option value="">Nenhum usuário elegível</option>}
+                  {leitores.map((leitor) => (
+                    <option key={leitor.id} value={leitor.id}>{leitor.nome} · {leitor.id}</option>
+                  ))}
                 </select>
-                <span className="campo-ajuda">
-                  Cadastro ativo · 2 empréstimos atuais · Limite de 3.
-                </span>
+                <span className="campo-ajuda">Cadastro ativo · Limite de 3 empréstimos.</span>
               </div>
             </div>
 
@@ -300,24 +141,14 @@ export function Emprestimos() {
                   value={livroSelecionado}
                   onChange={(e) => setLivroSelecionado(e.target.value)}
                 >
-                  {livrosDisponiveis.length > 0 ? (
-                    livrosDisponiveis.map((l) => (
-                      <option key={l.id} value={`${l.titulo} · ${l.id}`}>
-                        {l.titulo} · {l.id}
-                      </option>
-                    ))
-                  ) : (
-                    <option value="Dom Casmurro · LIT-001">
-                      Dom Casmurro · LIT-001
-                    </option>
-                  )}
+                  {!livrosDisponiveis.length && <option value="">Nenhum exemplar disponível</option>}
+                  {livrosDisponiveis.map((livro) => (
+                    <option key={livro.id} value={livro.id}>{livro.titulo} · {livro.id}</option>
+                  ))}
                 </select>
-                <span className="campo-ajuda">
-                  Disponível ·{" "}
-                  {livroAtualObj
-                    ? livroAtualObj.localizacao
-                    : "Estante A · Prateleira 03"}
-                </span>
+                {livroAtualObj?.localizacao && (
+                  <span className="campo-ajuda">Disponível · {livroAtualObj.localizacao}</span>
+                )}
               </div>
             </div>
 
@@ -331,9 +162,11 @@ export function Emprestimos() {
                     type="text"
                     value={dataEmprestimo}
                     onChange={(e) => {
-                      const formatada = formatarData(e.target.value);
+                      const formatada = mascaraData(e.target.value);
                       setDataEmprestimo(formatada);
-                      setErroPrazo(validarDatas(formatada, devolucaoPrevista));
+                      const data = converterDataBR(formatada);
+                      if (data) setDevolucaoPrevista(dataBR(adicionarDias(data, 7)));
+                      setErro("");
                     }}
                     required
                   />
@@ -346,17 +179,17 @@ export function Emprestimos() {
                   <input
                     id="devolucaoPrevista"
                     type="text"
-                    className={erroPrazo ? "input-error" : ""}
+                    className={erro ? "input-error" : ""}
                     value={devolucaoPrevista}
                     onChange={(e) => {
-                      const formatada = formatarData(e.target.value);
+                      const formatada = mascaraData(e.target.value);
                       setDevolucaoPrevista(formatada);
-                      setErroPrazo(validarDatas(dataEmprestimo, formatada));
+                      setErro("");
                     }}
                     required
                   />
                   <span
-                    className={`campo-ajuda ${erroPrazo ? "text-error" : ""}`}
+                    className={`campo-ajuda ${erro ? "text-error" : ""}`}
                   >
                     A data deve ser posterior à retirada.
                   </span>
@@ -365,7 +198,7 @@ export function Emprestimos() {
             </div>
 
             <div className="prazo-info-banner">
-              <strong>Prazo de 7 dias · 1 exemplar selecionado</strong>
+              <strong>Prazo sugerido de 7 dias</strong>
               <span>
                 Após confirmar, o livro ficará indisponível para novos
                 empréstimos.
@@ -374,14 +207,7 @@ export function Emprestimos() {
           </div>
 
           <div className="emp-form-footer">
-            <button
-              type="button"
-              className="btn-secundario"
-              onClick={() => setErroPrazo(!erroPrazo)}
-            >
-              Visualizar validação de prazo
-            </button>
-
+            {erro && <p role="alert">{erro}</p>}
             <div className="emp-footer-right">
               <button
                 type="button"
@@ -390,7 +216,7 @@ export function Emprestimos() {
               >
                 Cancelar
               </button>
-              <button type="submit" className="btn-primario">
+              <button type="submit" className="btn-primario" disabled={!leitores.length || !livrosDisponiveis.length}>
                 Confirmar empréstimo
               </button>
             </div>
@@ -508,7 +334,7 @@ export function Emprestimos() {
                   type="text"
                   value={dataDevolucao}
                   onChange={(e) =>
-                    setDataDevolucao(formatarData(e.target.value))
+                    setDataDevolucao(mascaraData(e.target.value))
                   }
                   required
                 />
@@ -534,6 +360,7 @@ export function Emprestimos() {
           </div>
 
           <div className="devolucao-actions">
+            {erro && <p role="alert">{erro}</p>}
             <button
               type="button"
               className="btn-secundario"
@@ -632,7 +459,12 @@ export function Emprestimos() {
       if (ordenacao === "Leitor (A-Z)") {
         return a.leitor.localeCompare(b.leitor);
       }
-      return 0;
+      if (ordenacao === "Mais recentes") {
+        return (converterDataBR(b.retirada)?.getTime() ?? 0) -
+          (converterDataBR(a.retirada)?.getTime() ?? 0);
+      }
+      return (converterDataBR(a.devolucaoPrevista)?.getTime() ?? Infinity) -
+        (converterDataBR(b.devolucaoPrevista)?.getTime() ?? Infinity);
     });
 
   return (
@@ -771,7 +603,7 @@ export function Emprestimos() {
                       : "badge-emprestado";
 
                 return (
-                  <tr key={`${item.id}-${item.matricula}`}>
+                  <tr key={item.registroId}>
                     <td>
                       <strong className="td-livro-titulo">{item.livro}</strong>
                       <span className="td-livro-autor">{item.autor}</span>

@@ -1,24 +1,27 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useBiblioteca } from "./contextoBiblioteca";
 import "./Login.css";
 
-export function Login() {
-  const navigate = useNavigate();
-  const [email, setEmail] = useState("helena.martins@biblioteca.org");
-  const [senha, setSenha] = useState("12345678");
+const emailDemo = "helena.martins@biblioteca.org";
+const senhaDemo = "12345678";
+
+export function Login({ onEntrar }) {
+  const { livros, usuarios } = useBiblioteca();
+  const [email, setEmail] = useState(emailDemo);
+  const [senha, setSenha] = useState(senhaDemo);
   const [manterConectado, setManterConectado] = useState(true);
   const [erro, setErro] = useState(false);
 
   const handleSubmit = (e) => {
     e.preventDefault();
 
-    if (!email.trim() || senha.length < 8) {
+    if (email.trim().toLowerCase() !== emailDemo || senha !== senhaDemo) {
       setErro(true);
       return;
     }
 
     setErro(false);
-    navigate("/visao-geral");
+    onEntrar(manterConectado);
   };
 
   const testarCredenciaisInvalidas = () => {
@@ -27,8 +30,8 @@ export function Login() {
 
   const corrigirCredenciais = () => {
     setErro(false);
-    setEmail("helena.martins@biblioteca.org");
-    setSenha("12345678");
+    setEmail(emailDemo);
+    setSenha(senhaDemo);
   };
 
   return (
@@ -66,11 +69,11 @@ export function Login() {
 
           <div className="login-stats">
             <div className="stat-item">
-              <strong>1.284</strong>
+              <strong>{livros.length}</strong>
               <span>livros no acervo</span>
             </div>
             <div className="stat-item">
-              <strong>842</strong>
+              <strong>{usuarios.filter((usuario) => usuario.situacao === "Ativo").length}</strong>
               <span>leitores conectados</span>
             </div>
           </div>
@@ -161,7 +164,7 @@ export function Login() {
             )}
 
             <p className="login-footnote">
-              Acesso exclusivo para a equipe da biblioteca.
+              Acesso de demonstração. Use os dados preenchidos para entrar.
             </p>
           </div>
         </div>

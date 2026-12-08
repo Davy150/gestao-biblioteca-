@@ -1,108 +1,11 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { useBiblioteca } from "./Biblioteca";
+import { useBiblioteca } from "./contextoBiblioteca";
 import "./Acervo.css";
-
-const livrosPadrao = [
-  {
-    id: "LIT-001",
-    titulo: "Dom Casmurro",
-    autor: "Machado de Assis",
-    isbn: "9788535914849",
-    categoria: "Romance",
-    editora: "Companhia das Letras",
-    ano: "2016",
-    localizacao: "Estante A · Prateleira 03",
-    descricao:
-      "Um dos grandes clássicos da literatura brasileira, narrado por Bento Santiago, que revisita sua juventude e sua relação com Capitu.",
-    status: "Disponível",
-  },
-  {
-    id: "LIT-002",
-    titulo: "Torto arado",
-    autor: "Itamar Vieira Junior",
-    isbn: "9788582850947",
-    categoria: "Romance",
-    editora: "Todavia",
-    ano: "2019",
-    localizacao: "Estante A · Prateleira 05",
-    descricao:
-      "Nas profundezas do sertão baiano, as irmãs Bibiana e Belonísia encontram uma velha e misteriosa faca na mala guardada sob a cama da avó.",
-    status: "Emprestado",
-  },
-  {
-    id: "LIT-003",
-    titulo: "A hora da estrela",
-    autor: "Clarice Lispector",
-    isbn: "9788532508126",
-    categoria: "Literatura",
-    editora: "Rocco",
-    ano: "1998",
-    localizacao: "Estante B · Prateleira 01",
-    descricao:
-      "A história de Macabéa, uma jovem datilógrafa alagoana que tenta sobreviver no Rio de Janeiro.",
-    status: "Disponível",
-  },
-  {
-    id: "INF-018",
-    titulo: "O pequeno príncipe",
-    autor: "Antoine de Saint-Exupéry",
-    isbn: "9788595081512",
-    categoria: "Infantojuvenil",
-    editora: "HarperCollins",
-    ano: "2018",
-    localizacao: "Estante D · Prateleira 02",
-    descricao:
-      "Um piloto cai com seu avião no deserto do Saara e encontra um pequeno príncipe vindo de outro planeta.",
-    status: "Disponível",
-  },
-  {
-    id: "LIT-004",
-    titulo: "Capitães da areia",
-    autor: "Jorge Amado",
-    isbn: "9788535914061",
-    categoria: "Romance",
-    editora: "Companhia das Letras",
-    ano: "2008",
-    localizacao: "Estante A · Prateleira 04",
-    descricao:
-      "Retrata a vida de um grupo de meninos de rua que vivem em um trapiche abandonado em Salvador.",
-    status: "Emprestado",
-  },
-  {
-    id: "BIO-012",
-    titulo: "Quarto de despejo",
-    autor: "Carolina Maria de Jesus",
-    isbn: "9788508171279",
-    categoria: "Biografia",
-    editora: "Ática",
-    ano: "2014",
-    localizacao: "Estante C · Prateleira 02",
-    descricao:
-      "Diário da catadora de papel Carolina Maria de Jesus, que relata o cotidiano da favela do Canindé em São Paulo.",
-    status: "Disponível",
-  },
-];
 
 export function Acervo() {
   const navigate = useNavigate();
-  const biblioteca = useBiblioteca?.() || {};
-
-  // Usa os livros do contexto global se existirem, mantendo estado local sincronizado
-  const [livrosLocais, setLivrosLocais] = useState(
-    biblioteca.livros && biblioteca.livros.length > 0
-      ? biblioteca.livros
-      : livrosPadrao,
-  );
-
-  // Mantém uma lista local de IDs excluídos caso o contexto global não tenha função removerLivro
-  const [idsExcluidos, setIdsExcluidos] = useState([]);
-
-  const livrosAtivos = (
-    biblioteca.livros && biblioteca.livros.length > 0
-      ? biblioteca.livros
-      : livrosLocais
-  ).filter((livro) => !idsExcluidos.includes(livro.id));
+  const { livros: livrosAtivos, emprestimos, salvarCadastro } = useBiblioteca();
 
   // Telas: 'lista' | 'detalhes' | 'formulario' | 'sucesso-salvo' | 'sucesso-excluido'
   const [tela, setTela] = useState("lista");
@@ -124,8 +27,10 @@ export function Acervo() {
   const [codigo, setCodigo] = useState("");
   const [localizacao, setLocalizacao] = useState("");
   const [descricao, setDescricao] = useState("");
+  const [erro, setErro] = useState("");
 
   const abrirDetalhes = (livro) => {
+    setErro("");
     setLivroSelecionado(livro);
     setTela("detalhes");
   };
@@ -142,6 +47,7 @@ export function Acervo() {
     setCodigo("");
     setLocalizacao("");
     setDescricao("");
+    setErro("");
     setTela("formulario");
   };
 
@@ -157,65 +63,55 @@ export function Acervo() {
     setCodigo(livro.id || "");
     setLocalizacao(livro.localizacao || "");
     setDescricao(livro.descricao || "");
+    setErro("");
     setTela("formulario");
   };
 
   const handleSalvarLivro = (e) => {
     e.preventDefault();
 
-    const dadosLivro = {
-      id: codigo.trim() || `LIT-${Math.floor(100 + Math.random() * 900)}`,
-      titulo: titulo.trim(),
-      autor: autor.trim(),
-      isbn: isbn.trim() || "9788535933390",
-      categoria,
-      editora: editora.trim() || "Companhia das Letras",
-      ano: ano.trim() || "2020",
-      localizacao: localizacao.trim() || "Estante A · Prateleira 03",
-      descricao: descricao.trim() || "Exemplar cadastrado no acervo.",
-      status:
-        modoEdicao && livroSelecionado ? livroSelecionado.status : "Disponível",
-    };
-
-    if (modoEdicao && livroSelecionado) {
-      if (typeof biblioteca.editarLivro === "function") {
-        biblioteca.editarLivro(livroSelecionado.id, dadosLivro);
-      }
-      setLivrosLocais((prev) =>
-        prev.map((item) =>
-          item.id === livroSelecionado.id ? dadosLivro : item,
-        ),
-      );
-      setLivroSelecionado(dadosLivro);
-    } else {
-      if (typeof biblioteca.adicionarLivro === "function") {
-        biblioteca.adicionarLivro(dadosLivro);
-      }
-      setLivrosLocais((prev) => [dadosLivro, ...prev]);
+    const id = codigo.trim().toUpperCase();
+    if (!id || !titulo.trim() || !autor.trim()) {
+      setErro("Preencha o título, o autor e o código do exemplar.");
+      return;
+    }
+    if (!modoEdicao && livrosAtivos.some((livro) => livro.id.toUpperCase() === id)) {
+      setErro("Esse código já está em uso.");
+      return;
+    }
+    if ((isbn.trim() && !/^\d{13}$/.test(isbn.trim())) || (ano.trim() && !/^\d{4}$/.test(ano.trim()))) {
+      setErro("Confira o ISBN (13 dígitos) e o ano (4 dígitos).");
+      return;
     }
 
+    const dadosLivro = {
+      id: modoEdicao ? livroSelecionado.id : id,
+      titulo: titulo.trim(),
+      autor: autor.trim(),
+      isbn: isbn.trim(),
+      categoria,
+      editora: editora.trim(),
+      ano: ano.trim(),
+      localizacao: localizacao.trim(),
+      descricao: descricao.trim(),
+    };
+
+    salvarCadastro("livros", dadosLivro, modoEdicao ? "Cadastro atualizado" : "Livro cadastrado");
+    setLivroSelecionado(dadosLivro);
     setTela("sucesso-salvo");
   };
 
   const handleExcluirLivro = () => {
-    if (!livroSelecionado) return;
+    if (livroSelecionado.status !== "Disponível" ||
+        !window.confirm(`Excluir o exemplar "${livroSelecionado.titulo}"?`)) return;
 
-    if (typeof biblioteca.removerLivro === "function") {
-      biblioteca.removerLivro(livroSelecionado.id);
-    } else if (typeof biblioteca.excluirLivro === "function") {
-      biblioteca.excluirLivro(livroSelecionado.id);
-    }
-
-    setIdsExcluidos((prev) => [...prev, livroSelecionado.id]);
-    setLivrosLocais((prev) =>
-      prev.filter((item) => item.id !== livroSelecionado.id),
-    );
+    salvarCadastro("livros", livroSelecionado, "Livro excluído");
     setTela("sucesso-excluido");
   };
 
   // 1. TELA: DETALHES DO EXEMPLAR
   if (tela === "detalhes" && livroSelecionado) {
-    const emprestimoAtual = (biblioteca.emprestimos || []).find(
+    const emprestimoAtual = emprestimos.find(
       (emp) => emp.id === livroSelecionado.id && emp.situacao !== "Devolvido",
     );
 
@@ -262,7 +158,7 @@ export function Acervo() {
             <div className="spec-item">
               <span className="spec-label">ISBN</span>
               <strong className="spec-valor">
-                {livroSelecionado.isbn || "9788535914849"}
+                {livroSelecionado.isbn || "—"}
               </strong>
             </div>
 
@@ -276,22 +172,22 @@ export function Acervo() {
             <div className="spec-item">
               <span className="spec-label">Editora / ano</span>
               <strong className="spec-valor">
-                {livroSelecionado.editora || "Companhia das Letras"} ·{" "}
-                {livroSelecionado.ano || "2016"}
+                {livroSelecionado.editora || "—"} ·{" "}
+                {livroSelecionado.ano || "—"}
               </strong>
             </div>
 
             <div className="spec-item">
               <span className="spec-label">Localização</span>
               <strong className="spec-valor">
-                {livroSelecionado.localizacao || "Estante A · Prateleira 03"}
+                {livroSelecionado.localizacao || "—"}
               </strong>
             </div>
           </div>
 
           <p className="detalhes-descricao">
             {livroSelecionado.descricao ||
-              "Um dos grandes clássicos do acervo, disponível para consulta e empréstimo."}
+              "Sem descrição."}
           </p>
 
           <div className="detalhes-acoes">
@@ -299,7 +195,7 @@ export function Acervo() {
               <button
                 type="button"
                 className="btn-primario"
-                onClick={() => navigate("/emprestimos")}
+                onClick={() => navigate("/emprestimos", { state: { devolucao: emprestimoAtual.registroId } })}
               >
                 Registrar devolução
               </button>
@@ -317,6 +213,7 @@ export function Acervo() {
               type="button"
               className="btn-perigo"
               onClick={handleExcluirLivro}
+              disabled={livroSelecionado.status !== "Disponível"}
             >
               Excluir livro
             </button>
@@ -329,7 +226,7 @@ export function Acervo() {
             <p>
               {emprestimoAtual
                 ? `${emprestimoAtual.leitor} · Retirada em ${emprestimoAtual.retirada} · Devolução até ${emprestimoAtual.devolucaoPrevista}.`
-                : "Mariana Costa · Retirada em 18 jun 2025 · Devolução até 25 jun 2025."}
+                : "Consulte o registro em Empréstimos."}
             </p>
             <button
               type="button"
@@ -370,6 +267,7 @@ export function Acervo() {
         </div>
 
         <form onSubmit={handleSalvarLivro}>
+          {erro && <p role="alert">{erro}</p>}
           <div className="acervo-form-card">
             <div className="form-secao">
               <h2 className="form-secao-titulo">Informações bibliográficas</h2>
@@ -428,6 +326,7 @@ export function Acervo() {
                     <option value="Infantojuvenil">Infantojuvenil</option>
                     <option value="Biografia">Biografia</option>
                     <option value="Tecnologia">Tecnologia</option>
+                    <option value="Ficção brasileira">Ficção brasileira</option>
                   </select>
                 </div>
 
@@ -653,7 +552,7 @@ export function Acervo() {
     const bateCategoria =
       categoriaFiltro === "Todas" || livro.categoria === categoriaFiltro;
 
-    const termo = busca.toLowerCase();
+    const termo = busca.trim().toLowerCase();
     const bateBusca =
       livro.titulo.toLowerCase().includes(termo) ||
       livro.autor.toLowerCase().includes(termo) ||
@@ -752,7 +651,7 @@ export function Acervo() {
             setAbaAtiva("Todos");
           }}
         >
-          Filtrar
+          Limpar filtros
         </button>
       </div>
 

@@ -1,78 +1,12 @@
 import { useState } from "react";
-import { useBiblioteca } from "./Biblioteca";
+import { useBiblioteca } from "./contextoBiblioteca";
 import "./Notificacoes.css";
 
-const notificacoesPadrao = [
-  {
-    id: 1,
-    titulo: "14 empréstimos estão em atraso",
-    descricao: "Confira os prazos vencidos e entre em contato com os leitores.",
-    tempo: "Há 12 minutos",
-    lida: false,
-  },
-  {
-    id: 2,
-    titulo: "8 devoluções previstas para hoje",
-    descricao: "Prepare-se para receber os exemplares e atualizar o acervo.",
-    tempo: "Hoje, 08:00",
-    lida: false,
-  },
-  {
-    id: 3,
-    titulo: "Novo usuário cadastrado",
-    descricao: "Ana Beatriz Santos já pode realizar empréstimos.",
-    tempo: "Ontem, 16:30",
-    lida: false,
-  },
-  {
-    id: 4,
-    titulo: "Resumo semanal disponível",
-    descricao: "36 devoluções e 48 empréstimos registrados na semana.",
-    tempo: "16 jun, 08:00",
-    lida: true,
-  },
-];
-
 export function Notificacoes() {
-  const biblioteca = useBiblioteca?.() || {};
-
-  const [notificacoesLocais, setNotificacoesLocais] = useState(
-    biblioteca.notificacoes && biblioteca.notificacoes.length > 0
-      ? biblioteca.notificacoes
-      : notificacoesPadrao,
-  );
-
+  const { notificacoes, marcarNotificacoesLidas } = useBiblioteca();
   const [abaAtiva, setAbaAtiva] = useState("Todas");
-
-  const listaNotificacoes =
-    biblioteca.notificacoes && biblioteca.notificacoes.length > 0
-      ? biblioteca.notificacoes
-      : notificacoesLocais;
-
-  const naoLidasCount = listaNotificacoes.filter((n) => !n.lida).length;
-
-  const marcarComoLida = (id) => {
-    if (typeof biblioteca.marcarNotificacaoLida === "function") {
-      biblioteca.marcarNotificacaoLida(id);
-    }
-    setNotificacoesLocais((prev) =>
-      prev.map((item) => (item.id === id ? { ...item, lida: true } : item)),
-    );
-  };
-
-  const marcarTodasComoLidas = () => {
-    if (typeof biblioteca.marcarTodasNotificacoesLidas === "function") {
-      biblioteca.marcarTodasNotificacoesLidas();
-    }
-    setNotificacoesLocais((prev) =>
-      prev.map((item) => ({ ...item, lida: true })),
-    );
-  };
-
-  const notificacoesFiltradas = listaNotificacoes.filter((item) => {
-    if (abaAtiva === "NaoLidas") return !item.lida;
-    return true;
-  });
+  const naoLidas = notificacoes.filter((item) => !item.lida);
+  const notificacoesFiltradas = abaAtiva === "NaoLidas" ? naoLidas : notificacoes;
 
   return (
     <div className="notificacoes-page">
@@ -98,7 +32,7 @@ export function Notificacoes() {
           className={`noti-aba-btn ${abaAtiva === "NaoLidas" ? "active" : ""}`}
           onClick={() => setAbaAtiva("NaoLidas")}
         >
-          Não lidas · {naoLidasCount}
+          Não lidas · {naoLidas.length}
         </button>
       </div>
 
@@ -109,7 +43,15 @@ export function Notificacoes() {
             <div
               key={item.id}
               className={`noti-item ${!item.lida ? "nao-lida" : "lida"}`}
-              onClick={() => !item.lida && marcarComoLida(item.id)}
+              role={!item.lida ? "button" : undefined}
+              tabIndex={!item.lida ? 0 : undefined}
+              onClick={!item.lida ? () => marcarNotificacoesLidas([item.id]) : undefined}
+              onKeyDown={!item.lida ? (event) => {
+                if (event.key === "Enter" || event.key === " ") {
+                  event.preventDefault();
+                  marcarNotificacoesLidas([item.id]);
+                }
+              } : undefined}
               title={!item.lida ? "Clique para marcar como lida" : ""}
             >
               <strong className="noti-item-titulo">{item.titulo}</strong>
@@ -119,7 +61,7 @@ export function Notificacoes() {
           ))
         ) : (
           <div className="noti-vazia">
-            Nenhuma notificação não lida no momento.
+            {abaAtiva === "NaoLidas" ? "Nenhuma notificação não lida no momento." : "Nenhuma notificação no momento."}
           </div>
         )}
       </div>
@@ -129,8 +71,8 @@ export function Notificacoes() {
         <button
           type="button"
           className="btn-secundario"
-          onClick={marcarTodasComoLidas}
-          disabled={naoLidasCount === 0}
+          onClick={() => marcarNotificacoesLidas(naoLidas.map((item) => item.id))}
+          disabled={naoLidas.length === 0}
         >
           Marcar todas como lidas
         </button>

@@ -1,74 +1,24 @@
 import { useState } from "react";
-import { useBiblioteca } from "./Biblioteca";
+import { useBiblioteca } from "./contextoBiblioteca";
+import { adicionarDias, converterDataBR, dataBR } from "./datas";
 import "./Historico.css";
 
-const historicoPadrao = [
-  {
-    id: 1,
-    titulo: "A hora da estrela",
-    subtitulo: "Ana Beatriz Santos",
-    movimentacao: "Devolução",
-    dataHora: "18 jun, 09:42",
-    periodo: "18 mai – 18 jun 2025",
-    responsavel: "Helena Martins",
-  },
-  {
-    id: 2,
-    titulo: "Torto arado",
-    subtitulo: "Mariana Costa",
-    movimentacao: "Empréstimo",
-    dataHora: "18 jun, 09:18",
-    periodo: "18 mai – 18 jun 2025",
-    responsavel: "Helena Martins",
-  },
-  {
-    id: 3,
-    titulo: "Dom Casmurro",
-    subtitulo: "Exemplar LIT-001",
-    movimentacao: "Cadastro atualizado",
-    dataHora: "17 jun, 16:35",
-    periodo: "18 mai – 18 jun 2025",
-    responsavel: "Helena Martins",
-  },
-  {
-    id: 4,
-    titulo: "Sapiens",
-    subtitulo: "Rafael Almeida",
-    movimentacao: "Empréstimo",
-    dataHora: "17 jun, 14:10",
-    periodo: "18 mai – 18 jun 2025",
-    responsavel: "Paulo Ribeiro",
-  },
-  {
-    id: 5,
-    titulo: "O pequeno príncipe",
-    subtitulo: "Camila Oliveira",
-    movimentacao: "Devolução",
-    dataHora: "17 jun, 10:25",
-    periodo: "18 mai – 18 jun 2025",
-    responsavel: "Helena Martins",
-  },
-];
+const itensPorPagina = 10;
 
 export function Historico() {
-  const biblioteca = useBiblioteca?.() || {};
-
-  const registrosBase =
-    biblioteca.historico && biblioteca.historico.length > 0
-      ? biblioteca.historico
-      : historicoPadrao;
+  const { historico } = useBiblioteca();
 
   const [busca, setBusca] = useState("");
-  const [periodoFiltro, setPeriodoFiltro] = useState("18 mai – 18 jun 2025");
+  const [periodoFiltro, setPeriodoFiltro] = useState("Todo o período");
   const [tipoFiltro, setTipoFiltro] = useState("Todos");
 
-  const registrosFiltrados = registrosBase.filter((item) => {
+  const [pagina, setPagina] = useState(1);
+  const inicioDoPeriodo = adicionarDias(converterDataBR(dataBR()), -29).getTime();
+
+  const registrosFiltrados = historico.filter((item) => {
     const bateTipo = tipoFiltro === "Todos" || item.movimentacao === tipoFiltro;
 
-    const batePeriodo =
-      periodoFiltro === "Todo o período" ||
-      !item.periodo ||
-      item.periodo === periodoFiltro;
+    const batePeriodo = periodoFiltro === "Todo o período" || item.data >= inicioDoPeriodo;
 
     const termo = busca.toLowerCase();
     const bateBusca =
@@ -79,6 +29,11 @@ export function Historico() {
 
     return bateTipo && batePeriodo && bateBusca;
   });
+
+  const totalPaginas = Math.max(1, Math.ceil(registrosFiltrados.length / itensPorPagina));
+  const paginaAtual = Math.min(pagina, totalPaginas);
+  const inicio = (paginaAtual - 1) * itensPorPagina;
+  const registrosDaPagina = registrosFiltrados.slice(inicio, inicio + itensPorPagina);
 
   return (
     <div className="historico-page">
@@ -107,28 +62,30 @@ export function Historico() {
             type="text"
             placeholder="Buscar livro, leitor ou responsável"
             value={busca}
-            onChange={(e) => setBusca(e.target.value)}
+            onChange={(e) => { setBusca(e.target.value); setPagina(1); }}
           />
         </div>
 
         <select
           className="hist-select-pill"
           value={periodoFiltro}
-          onChange={(e) => setPeriodoFiltro(e.target.value)}
+          onChange={(e) => { setPeriodoFiltro(e.target.value); setPagina(1); }}
         >
-          <option value="18 mai – 18 jun 2025">18 mai – 18 jun 2025</option>
+          <option value="Últimos 30 dias">Últimos 30 dias</option>
           <option value="Todo o período">Todo o período</option>
         </select>
 
         <select
           className="hist-select-pill"
           value={tipoFiltro}
-          onChange={(e) => setTipoFiltro(e.target.value)}
+          onChange={(e) => { setTipoFiltro(e.target.value); setPagina(1); }}
         >
           <option value="Todos">Tipo: Todos</option>
           <option value="Devolução">Tipo: Devolução</option>
           <option value="Empréstimo">Tipo: Empréstimo</option>
-          <option value="Cadastro atualizado">Tipo: Cadastro atualizado</option>
+          {[...new Set(historico.map((item) => item.movimentacao))]
+            .filter((tipo) => tipo !== "Empréstimo" && tipo !== "Devolução")
+            .map((tipo) => <option key={tipo} value={tipo}>Tipo: {tipo}</option>)}
         </select>
       </div>
 
@@ -145,14 +102,15 @@ export function Historico() {
           </thead>
           <tbody>
             {registrosFiltrados.length > 0 ? (
-              registrosFiltrados.map((item) => (
+              registrosDaPagina.map((item) => (
                 <tr key={item.id}>
                   <td>
                     <strong className="td-hist-titulo">{item.titulo}</strong>
                     <span className="td-hist-sub">{item.subtitulo}</span>
+                    {item.observacoes && <span className="td-hist-sub">{item.observacoes}</span>}
                   </td>
                   <td>{item.movimentacao}</td>
-                  <td className="td-hist-data">{item.dataHora}</td>
+                  <td className="td-hist-data">{dataBR(new Date(item.data))}</td>
                   <td className="td-hist-responsavel">{item.responsavel}</td>
                 </tr>
               ))
@@ -167,11 +125,11 @@ export function Historico() {
         </table>
 
         <div className="hist-tabela-footer">
-          <span>Exibindo {registrosFiltrados.length} registros</span>
+          <span>Exibindo {registrosDaPagina.length} de {registrosFiltrados.length} registros</span>
           <div className="paginacao-simples">
-            <span>‹</span>
-            <strong>1</strong>
-            <span>›</span>
+            <button type="button" aria-label="Página anterior" disabled={paginaAtual === 1} onClick={() => setPagina(paginaAtual - 1)}>‹</button>
+            <strong>{paginaAtual}</strong>
+            <button type="button" aria-label="Próxima página" disabled={paginaAtual === totalPaginas} onClick={() => setPagina(paginaAtual + 1)}>›</button>
           </div>
         </div>
       </div>

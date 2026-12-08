@@ -1,239 +1,198 @@
-import { createContext, useContext, useState, useEffect } from 'react';
+import { useEffect, useState } from "react";
+import { BibliotecaContext } from "./contextoBiblioteca";
+import { dadosIniciaisEmprestimos, dadosIniciaisLivros, dadosIniciaisUsuarios } from "./dadosIniciais";
+import { converterDataBR, dataBR } from "./datas";
 
-const BibliotecaContext = createContext();
+const chave = "bibliotech_biblioteca";
 
-const dadosIniciaisLivros = [
-  {
-    id: 'LIT-001',
-    titulo: 'Dom Casmurro',
-    autor: 'Machado de Assis',
-    isbn: '9788535914849',
-    categoria: 'Romance',
-    editora: 'Companhia das Letras',
-    ano: '2016',
-    localizacao: 'Estante A - Prateleira 03',
-    descricao:
-      'Um dos grandes clássicos da literatura brasileira, narrado por Bento Santiago, que revisita sua juventude e sua relação com Capitu.',
-    status: 'Disponível',
-    emprestimoAtual: null,
-  },
-  {
-    id: 'LIT-014',
-    titulo: 'A hora da estrela',
-    autor: 'Clarice Lispector',
-    isbn: '9788532508126',
-    categoria: 'Romance',
-    editora: 'Rocco',
-    ano: '2017',
-    localizacao: 'Estante A - Prateleira 05',
-    descricao:
-      'A história de Macabéa, uma jovem datilógrafa alagoana vivendo no Rio de Janeiro, narrada por Rodrigo S.M.',
-    status: 'Disponível',
-    emprestimoAtual: null,
-  },
-  {
-    id: 'LIT-029',
-    titulo: 'Torto arado',
-    autor: 'Itamar Vieira Junior',
-    isbn: '9786580309313',
-    categoria: 'Ficção brasileira',
-    editora: 'Todavia',
-    ano: '2019',
-    localizacao: 'Estante B - Prateleira 02',
-    descricao:
-      'Nas profundezas do sertão baiano, as irmãs Bibiana e Belonísia encontram uma velha e misteriosa faca na mala guardada sob a cama da avó.',
-    status: 'Emprestado',
-    emprestimoAtual: {
-      leitor: 'Mariana Costa',
-      retirada: '18 jun 2025',
-      devolucao: '25 jun 2025',
-    },
-  },
-  {
-    id: 'LIT-042',
-    titulo: 'O avesso da pele',
-    autor: 'Jeferson Tenório',
-    isbn: '9788535933390',
-    categoria: 'Romance',
-    editora: 'Companhia das Letras',
-    ano: '2020',
-    localizacao: 'Estante A - Prateleira 03',
-    descricao: 'Clássico da literatura brasileira.',
-    status: 'Disponível',
-    emprestimoAtual: null,
-  },
-  {
-    id: 'LIT-058',
-    titulo: 'Quarto de despejo',
-    autor: 'Carolina Maria de Jesus',
-    isbn: '9788508171279',
-    categoria: 'Biografia',
-    editora: 'Ática',
-    ano: '2014',
-    localizacao: 'Estante C - Prateleira 01',
-    descricao:
-      'Diário da catadora de papel Carolina Maria de Jesus, retratando o cotidiano na favela do Canindé, em São Paulo.',
-    status: 'Atrasado',
-    emprestimoAtual: {
-      leitor: 'Lucas Oliveira',
-      retirada: '02 jun 2025',
-      devolucao: '12 jun 2025',
-    },
-  },
-  {
-    id: 'LIT-073',
-    titulo: 'Capitães da Areia',
-    autor: 'Jorge Amado',
-    isbn: '9788535914061',
-    categoria: 'Romance',
-    editora: 'Companhia das Letras',
-    ano: '2009',
-    localizacao: 'Estante A - Prateleira 04',
-    descricao:
-      'A vida de um grupo de meninos abandonados que crescem nas ruas de Salvador.',
-    status: 'Atrasado',
-    emprestimoAtual: {
-      leitor: 'João Pedro Lima',
-      retirada: '05 jun 2025',
-      devolucao: '15 jun 2025',
-    },
-  },
-];
+function lerDados(chaveStorage) {
+  try {
+    return JSON.parse(localStorage.getItem(chaveStorage));
+  } catch {
+    return null;
+  }
+}
 
-const dadosIniciaisEmprestimos = [
-  {
-    id: 'LIT-029',
-    livro: 'Torto arado',
-    autor: 'Itamar Vieira Junior',
-    leitor: 'Mariana Costa',
-    matricula: 'USR-0042',
-    retirada: '18 jun 2025',
-    devolucaoPrevista: '25 jun 2025',
-    situacao: 'Emprestado',
-  },
-  {
-    id: 'LIT-073',
-    livro: 'Capitães da Areia',
-    autor: 'Jorge Amado',
-    leitor: 'João Pedro Lima',
-    matricula: 'USR-0019',
-    retirada: '05 jun 2025',
-    devolucaoPrevista: '15 jun 2025',
-    situacao: 'Em atraso',
-  },
-  {
-    id: 'LIT-088',
-    livro: 'Sapiens',
-    autor: 'Yuval Noah Harari',
-    leitor: 'Rafael Almeida',
-    matricula: 'USR-0031',
-    retirada: '17 jun 2025',
-    devolucaoPrevista: '27 jun 2025',
-    situacao: 'Emprestado',
-  },
-  {
-    id: 'LIT-091',
-    livro: '1984',
-    autor: 'George Orwell',
-    leitor: 'Lucas Ferreira',
-    matricula: 'USR-0054',
-    retirada: '06 jun 2025',
-    devolucaoPrevista: '16 jun 2025',
-    situacao: 'Em atraso',
-  },
-  {
-    id: 'LIT-104',
-    livro: 'O cortiço',
-    autor: 'Aluísio Azevedo',
-    leitor: 'Beatriz Souza',
-    matricula: 'USR-0063',
-    retirada: '07 jun 2025',
-    devolucaoPrevista: '17 jun 2025',
-    situacao: 'Em atraso',
-  },
-  {
-    id: 'LIT-014',
-    livro: 'A hora da estrela',
-    autor: 'Clarice Lispector',
-    leitor: 'Ana Beatriz Santos',
-    matricula: 'USR-0018',
-    retirada: '01 jun 2025',
-    devolucaoPrevista: '10 jun 2025',
-    situacao: 'Devolvido',
-  },
-];
+function carregarBiblioteca() {
+  const salva = lerDados(chave);
+  if (salva) return salva;
+
+  const livrosLegados = lerDados("bibliotech_livros");
+  const emprestimosLegados = lerDados("bibliotech_emprestimos");
+  const livros = Array.isArray(livrosLegados) ? livrosLegados : dadosIniciaisLivros;
+  const emprestimos = (Array.isArray(emprestimosLegados) ? emprestimosLegados : dadosIniciaisEmprestimos)
+    .map((item, indice) => ({
+      ...item,
+      registroId: item.registroId || `legado-${indice}`,
+      matricula: item.leitor === "Rafael Almeida" && item.matricula === "USR-0031"
+        ? "USR-0027"
+        : item.matricula,
+    }));
+
+  // Recupera empréstimos antigos que só estavam registrados no exemplar.
+  for (const livro of livros) {
+    const atual = livro.emprestimoAtual;
+    if (!atual || livro.status === "Disponível" || emprestimos.some((item) => item.id === livro.id)) continue;
+    const matricula = dadosIniciaisUsuarios.find((usuario) => usuario.nome === atual.leitor)?.id || "USR-0065";
+    emprestimos.push({
+      registroId: `legado-exemplar-${livro.id}`,
+      id: livro.id,
+      livro: livro.titulo,
+      autor: livro.autor,
+      leitor: atual.leitor,
+      matricula,
+      retirada: atual.retirada,
+      devolucaoPrevista: atual.devolucao,
+      situacao: "Emprestado",
+    });
+  }
+
+  const usuarios = [...dadosIniciaisUsuarios];
+  const acervo = [...livros];
+  for (const item of emprestimos) {
+    if (!Array.isArray(livrosLegados) && !acervo.some((livro) => livro.id === item.id)) {
+      acervo.push({ id: item.id, titulo: item.livro, autor: item.autor, categoria: "Literatura" });
+    }
+    if (!usuarios.some((usuario) => usuario.id === item.matricula)) {
+      usuarios.push({ id: item.matricula, nome: item.leitor, perfil: "Leitor", situacao: "Ativo" });
+    }
+  }
+
+  return { livros: acervo, emprestimos, usuarios, alteracoes: [], lidas: {} };
+}
+
+function movimentacao(id, titulo, subtitulo, tipo, data, observacoes) {
+  return { id, titulo, subtitulo, movimentacao: tipo, data, responsavel: "Helena Martins", observacoes };
+}
+
+function montarNotificacoes(emprestimos, alteracoes, hoje) {
+  const avisos = emprestimos.filter((item) => item.situacao !== "Devolvido").flatMap((item) => {
+    const vencimento = converterDataBR(item.devolucaoPrevista);
+    if (!vencimento || vencimento > hoje) return [];
+    const atrasado = vencimento < hoje;
+    return [{
+      id: `${atrasado ? "atraso" : "vence-hoje"}-${item.registroId}-${item.devolucaoPrevista}`,
+      titulo: atrasado ? "Empréstimo em atraso" : "Devolução prevista para hoje",
+      descricao: `${item.livro} · ${item.leitor}`,
+      tempo: `Prazo: ${item.devolucaoPrevista}`,
+    }];
+  });
+
+  const cadastros = alteracoes.filter((item) => item.movimentacao === "Usuário cadastrado").map((item) => ({
+    id: item.id,
+    titulo: "Novo usuário cadastrado",
+    descricao: `${item.titulo} · ${item.subtitulo}`,
+    tempo: dataBR(new Date(item.data)),
+  }));
+
+  return [...avisos, ...cadastros];
+}
 
 export function BibliotecaProvider({ children }) {
-  const [livros, setLivros] = useState(() => {
-    const salvos = localStorage.getItem('bibliotech_livros');
-    return salvos ? JSON.parse(salvos) : dadosIniciaisLivros;
-  });
-
-  const [emprestimos, setEmprestimos] = useState(() => {
-    const salvos = localStorage.getItem('bibliotech_emprestimos');
-    return salvos ? JSON.parse(salvos) : dadosIniciaisEmprestimos;
-  });
+  const [dados, setDados] = useState(carregarBiblioteca);
+  const [dataAtual, setDataAtual] = useState(() => dataBR());
 
   useEffect(() => {
-    localStorage.setItem('bibliotech_livros', JSON.stringify(livros));
-  }, [livros]);
+    localStorage.setItem(chave, JSON.stringify(dados));
+  }, [dados]);
 
   useEffect(() => {
-    localStorage.setItem('bibliotech_emprestimos', JSON.stringify(emprestimos));
-  }, [emprestimos]);
+    const atualizarData = () => setDataAtual(dataBR());
+    const intervalo = window.setInterval(atualizarData, 30_000);
+    window.addEventListener("focus", atualizarData);
+    return () => {
+      window.clearInterval(intervalo);
+      window.removeEventListener("focus", atualizarData);
+    };
+  }, []);
 
-  const registrarEmprestimo = (novoEmp) => {
-    setEmprestimos((prev) => [novoEmp, ...prev]);
-    setLivros((prev) =>
-      prev.map((l) =>
-        l.id === novoEmp.id
-          ? {
-              ...l,
-              status: 'Emprestado',
-              emprestimoAtual: {
-                leitor: novoEmp.leitor,
-                retirada: novoEmp.retirada,
-                devolucao: novoEmp.devolucaoPrevista,
-              },
-            }
-          : l
-      )
-    );
-  };
+  const hoje = converterDataBR(dataAtual);
+  const emprestimos = dados.emprestimos.map((item) => {
+    if (item.situacao === "Devolvido") return item;
+    const prazo = converterDataBR(item.devolucaoPrevista);
+    return { ...item, situacao: prazo && prazo < hoje ? "Em atraso" : "Emprestado" };
+  });
+  const ativos = emprestimos.filter((item) => item.situacao !== "Devolvido");
 
-  const registrarDevolucao = (livroId) => {
-    setEmprestimos((prev) =>
-      prev.map((e) => (e.id === livroId ? { ...e, situacao: 'Devolvido' } : e))
-    );
-    setLivros((prev) =>
-      prev.map((l) =>
-        l.id === livroId
-          ? { ...l, status: 'Disponível', emprestimoAtual: null }
-          : l
-      )
-    );
-  };
+  const livros = dados.livros.map((livro) => {
+    const emprestimo = ativos.find((item) => item.id === livro.id);
+    return {
+      ...livro,
+      status: !emprestimo ? "Disponível" : emprestimo.situacao === "Em atraso" ? "Atrasado" : "Emprestado",
+    };
+  });
 
-  const resetarSistema = () => {
-    localStorage.removeItem('bibliotech_livros');
-    localStorage.removeItem('bibliotech_emprestimos');
-    window.location.reload();
-  };
+  const usuarios = dados.usuarios.map((usuario) => {
+    const vinculados = ativos.filter((item) => item.matricula === usuario.id);
+    const atrasados = vinculados.filter((item) => item.situacao === "Em atraso").length;
+    const emDia = vinculados.length - atrasados;
+    const partes = [];
+    if (emDia) partes.push(emDia === 1 ? "1 ativo" : `${emDia} ativos`);
+    if (atrasados) partes.push(`${atrasados} em atraso`);
+    return { ...usuario, emprestimosAtivos: vinculados.length, emprestimosTexto: partes.join(" · ") || "Nenhum" };
+  });
+
+  const historico = [
+    ...dados.alteracoes,
+    ...emprestimos.flatMap((item) => {
+      const eventos = [];
+      const retirada = converterDataBR(item.retirada);
+      const devolucao = converterDataBR(item.dataDevolucao);
+      if (retirada) eventos.push(movimentacao(`${item.registroId}-retirada`, item.livro, item.leitor, "Empréstimo", retirada.getTime()));
+      if (devolucao) eventos.push(movimentacao(`${item.registroId}-devolucao`, item.livro, item.leitor, "Devolução", devolucao.getTime(), item.observacoes));
+      return eventos;
+    }),
+  ].sort((a, b) => b.data - a.data);
+
+  const notificacoes = montarNotificacoes(emprestimos, dados.alteracoes, hoje)
+    .map((item) => ({ ...item, lida: Boolean(dados.lidas[item.id]) }));
+
+  function salvarCadastro(colecao, item, tipo) {
+    const evento = movimentacao(crypto.randomUUID(), item.titulo || item.nome, item.id, tipo, Date.now());
+    setDados((prev) => {
+      const registros = prev[colecao];
+      const novaLista = tipo.endsWith("excluído")
+        ? registros.filter((registro) => registro.id !== item.id)
+        : tipo === "Cadastro atualizado"
+          ? registros.map((registro) => registro.id === item.id ? item : registro)
+          : [item, ...registros];
+      return { ...prev, [colecao]: novaLista, alteracoes: [evento, ...prev.alteracoes] };
+    });
+  }
+
+  function registrarEmprestimo(item) {
+    setDados((prev) => {
+      const abertos = prev.emprestimos.filter((emp) => emp.situacao !== "Devolvido");
+      if (abertos.some((emp) => emp.id === item.id) ||
+          abertos.filter((emp) => emp.matricula === item.matricula).length >= 3 ||
+          !prev.livros.some((livro) => livro.id === item.id) ||
+          !prev.usuarios.some((usuario) => usuario.id === item.matricula && usuario.situacao === "Ativo")) return prev;
+
+      return { ...prev, emprestimos: [item, ...prev.emprestimos] };
+    });
+  }
+
+  function registrarDevolucao(registroId, dataDevolucao, observacoes) {
+    setDados((prev) => ({
+      ...prev,
+      emprestimos: prev.emprestimos.map((item) =>
+        item.registroId === registroId && item.situacao !== "Devolvido"
+          ? { ...item, situacao: "Devolvido", dataDevolucao, observacoes }
+          : item),
+    }));
+  }
+
+  function marcarNotificacoesLidas(ids) {
+    const marcadas = Object.fromEntries(ids.map((id) => [id, true]));
+    setDados((prev) => ({ ...prev, lidas: { ...prev.lidas, ...marcadas } }));
+  }
 
   return (
-    <BibliotecaContext.Provider
-      value={{
-        livros,
-        setLivros,
-        emprestimos,
-        registrarEmprestimo,
-        registrarDevolucao,
-        resetarSistema,
-      }}
-    >
+    <BibliotecaContext.Provider value={{
+      livros, usuarios, emprestimos, historico, notificacoes,
+      salvarCadastro, registrarEmprestimo, registrarDevolucao, marcarNotificacoesLidas,
+    }}>
       {children}
     </BibliotecaContext.Provider>
   );
 }
-
-export const useBiblioteca = () => useContext(BibliotecaContext);

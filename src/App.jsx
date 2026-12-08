@@ -1,4 +1,8 @@
-import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
+import { BrowserRouter, Routes, Route, useLocation, Navigate } from "react-router-dom";
+import { useState } from "react";
+import { BibliotecaProvider } from "./pages/Biblioteca";
+import { Ajuda } from "./pages/Ajuda";
+import { Header } from "./components/Header";
 import { Sidebar } from "./components/Sidebar";
 import { VisaoGeral } from "./pages/VisaoGeral";
 import { Acervo } from "./pages/Acervo";
@@ -8,16 +12,42 @@ import { Emprestimos } from "./pages/Emprestimos";
 import { Historico } from "./pages/Historico";
 import { Notificacoes } from "./pages/Notificacoes";
 
+const titulos = {
+  "/visao-geral": "Visão geral",
+  "/acervo": "Acervo",
+  "/usuarios": "Usuários",
+  "/emprestimos": "Empréstimos",
+  "/historico": "Histórico",
+  "/notificacoes": "Notificações",
+  "/ajuda": "Central de ajuda",
+};
+const chaveSessao = "bibliotech_sessao_demo";
+
 function LayoutPrincipal() {
   const location = useLocation();
+  const [conectado, setConectado] = useState(() =>
+    localStorage.getItem(chaveSessao) === "ativa" || sessionStorage.getItem(chaveSessao) === "ativa",
+  );
   const isLogin = location.pathname === "/";
 
+  const entrar = (manterConectado) => {
+    const storage = manterConectado ? localStorage : sessionStorage;
+    storage.setItem(chaveSessao, "ativa");
+    setConectado(true);
+  };
+  const sair = () => {
+    localStorage.removeItem(chaveSessao);
+    sessionStorage.removeItem(chaveSessao);
+    setConectado(false);
+  };
+
   if (isLogin) {
-    return (
-      <Routes>
-        <Route path="/" element={<Login />} />
-      </Routes>
-    );
+    if (!conectado) return <Login onEntrar={entrar} />;
+    const destino = titulos[location.state?.destino] ? location.state.destino : "/visao-geral";
+    return <Navigate to={destino} replace />;
+  }
+  if (!conectado) {
+    return <Navigate to="/" replace state={{ destino: location.pathname }} />;
   }
 
   return (
@@ -28,8 +58,9 @@ function LayoutPrincipal() {
         backgroundColor: "#f6f3ec",
       }}
     >
-      <Sidebar />
+      <Sidebar onSair={sair} />
       <div style={{ flex: 1, marginLeft: "250px" }}>
+        <Header paginaAtual={titulos[location.pathname]} />
         <main style={{ padding: "28px 32px" }}>
           <Routes>
             <Route path="/visao-geral" element={<VisaoGeral />} />
@@ -38,10 +69,8 @@ function LayoutPrincipal() {
             <Route path="/emprestimos" element={<Emprestimos />} />
             <Route path="/historico" element={<Historico />} />
             <Route path="/notificacoes" element={<Notificacoes />} />
-            <Route
-              path="/ajuda"
-              element={<h2>Central de Ajuda (em construção)</h2>}
-            />
+            <Route path="/ajuda" element={<Ajuda />} />
+            <Route path="*" element={<Navigate to="/visao-geral" replace />} />
           </Routes>
         </main>
       </div>
@@ -51,9 +80,11 @@ function LayoutPrincipal() {
 
 function App() {
   return (
-    <BrowserRouter>
-      <LayoutPrincipal />
-    </BrowserRouter>
+    <BibliotecaProvider>
+      <BrowserRouter>
+        <LayoutPrincipal />
+      </BrowserRouter>
+    </BibliotecaProvider>
   );
 }
 

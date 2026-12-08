@@ -1,45 +1,50 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { useBiblioteca } from "./contextoBiblioteca";
+import { adicionarDias, converterDataBR, dataBR } from "./datas";
 import "./VisaoGeral.css";
 
-const movimentacoesIniciais = [
-  {
-    id: 1,
-    livro: "A hora da estrela",
-    usuario: "Ana Beatriz Santos",
-    movimentacao: "Devolução",
-    data: "18 jun, 09:42",
-    responsavel: "Helena Martins",
-  },
-  {
-    id: 2,
-    livro: "Torto arado",
-    usuario: "Mariana Costa",
-    movimentacao: "Empréstimo",
-    data: "18 jun, 09:18",
-    responsavel: "Helena Martins",
-  },
-];
+const itensPorPagina = 5;
 
 export function VisaoGeral() {
   const navigate = useNavigate();
   const [pagina, setPagina] = useState(1);
+
+  const { livros, historico } = useBiblioteca();
+  const hoje = converterDataBR(dataBR());
+  const disponiveis = livros.filter((livro) => livro.status === "Disponível").length;
+  const atrasados = livros.filter((livro) => livro.status === "Atrasado").length;
+  const emprestados = livros.length - disponiveis;
+  const porcentagem = (valor) => livros.length ? Math.round(valor * 100 / livros.length) : 0;
+  const totalPaginas = Math.max(1, Math.ceil(historico.length / itensPorPagina));
+  const paginaAtual = Math.min(pagina, totalPaginas);
+  const recentes = historico.slice((paginaAtual - 1) * itensPorPagina, paginaAtual * itensPorPagina);
+  const dias = Array.from({ length: 7 }, (_, indice) => adicionarDias(hoje, indice - 6));
+  const contarPorDia = (tipo) => dias.map((dia) => historico.filter(
+    (item) => item.movimentacao === tipo && dataBR(new Date(item.data)) === dataBR(dia),
+  ).length);
+  const retiradas = contarPorDia("Empréstimo");
+  const devolucoes = contarPorDia("Devolução");
+  const maiorValor = Math.max(1, ...retiradas, ...devolucoes);
+  const pontos = (serie) => serie.map((valor, indice) =>
+    `${20 + indice * 560 / 6},${150 - valor * 120 / maiorValor}`,
+  ).join(" ");
 
   return (
     <div className="vg-page">
       {/* Cabeçalho de boas-vindas */}
       <div className="vg-top-header">
         <div>
-          <h1 className="vg-greeting">Bom dia, Helena ☀️</h1>
+          <h1 className="vg-greeting">Olá, Helena</h1>
           <p className="vg-date">
-            Quarta-feira, 18 de junho de 2025 · Veja como está sua biblioteca.
+            {hoje.toLocaleDateString("pt-BR", { dateStyle: "full" })} · Veja como está sua biblioteca.
           </p>
         </div>
 
         <button
           type="button"
           className="btn-novo-emprestimo"
-          onClick={() => navigate("/emprestimos")}
+          onClick={() => navigate("/emprestimos", { state: { novo: true } })}
         >
           + Novo empréstimo
         </button>
@@ -49,27 +54,27 @@ export function VisaoGeral() {
       <div className="vg-metrics-grid">
         <div className="metric-card metric-card-highlight">
           <span className="metric-label">Livros no acervo</span>
-          <strong className="metric-value">1.284</strong>
-          <span className="metric-foot">+32 neste mês</span>
+          <strong className="metric-value">{livros.length}</strong>
+          <span className="metric-foot">Exemplares cadastrados</span>
         </div>
 
         <div className="metric-card">
           <span className="metric-label">Disponíveis</span>
-          <strong className="metric-value">1.056</strong>
-          <span className="metric-foot foot-green">82% do acervo</span>
+          <strong className="metric-value">{disponiveis}</strong>
+          <span className="metric-foot foot-green">{porcentagem(disponiveis)}% do acervo</span>
         </div>
 
         <div className="metric-card">
           <span className="metric-label">Emprestados</span>
-          <strong className="metric-value">228</strong>
+          <strong className="metric-value">{emprestados}</strong>
           <span className="metric-foot foot-amber">
-            36 devoluções nesta semana
+            {devolucoes.reduce((total, valor) => total + valor, 0)} devoluções nos últimos 7 dias
           </span>
         </div>
 
         <div className="metric-card">
           <span className="metric-label">Em atraso</span>
-          <strong className="metric-value">14</strong>
+          <strong className="metric-value">{atrasados}</strong>
           <span className="metric-foot foot-red">Precisam de atenção</span>
         </div>
       </div>
@@ -135,7 +140,7 @@ export function VisaoGeral() {
 
               {/* Área sombreada */}
               <polygon
-                points="20,136 113,104 206,116 300,62 393,84 486,36 580,54 580,150 20,150"
+                points={`${pontos(retiradas)} 580,150 20,150`}
                 fill="url(#areaEditorial)"
               />
 
@@ -146,7 +151,7 @@ export function VisaoGeral() {
                 strokeWidth="2.4"
                 strokeLinecap="round"
                 strokeLinejoin="round"
-                points="20,136 113,104 206,116 300,62 393,84 486,36 580,54"
+                points={pontos(retiradas)}
               />
 
               {/* Linha de Devoluções (tracejada) */}
@@ -157,18 +162,14 @@ export function VisaoGeral() {
                 strokeDasharray="4 4"
                 strokeLinecap="round"
                 strokeLinejoin="round"
-                points="20,144 113,124 206,130 300,98 393,110 486,74 580,92"
+                points={pontos(devolucoes)}
               />
             </svg>
 
             <div className="chart-x-labels">
-              <span>Qui, 12</span>
-              <span>Sex, 13</span>
-              <span>Sáb, 14</span>
-              <span>Dom, 15</span>
-              <span>Seg, 16</span>
-              <span>Ter, 17</span>
-              <span>Qua, 18</span>
+              {dias.map((dia) => (
+                <span key={dia.getTime()}>{dia.toLocaleDateString("pt-BR", { weekday: "short", day: "numeric" })}</span>
+              ))}
             </div>
           </div>
         </div>
@@ -180,43 +181,45 @@ export function VisaoGeral() {
           <div className="acervo-dia-list">
             <div className="acervo-dia-row">
               <span className="status-label green">Disponíveis</span>
-              <span className="status-count">1.056 livros</span>
+              <span className="status-count">{disponiveis} livros</span>
             </div>
             <div className="acervo-dia-row">
               <span className="status-label amber">Emprestados</span>
-              <span className="status-count">214 em dia</span>
+              <span className="status-count">{emprestados - atrasados} em dia</span>
             </div>
             <div className="acervo-dia-row">
               <span className="status-label red">Atrasados</span>
-              <span className="status-count">14 pendentes</span>
+              <span className="status-count">{atrasados} pendentes</span>
             </div>
           </div>
 
           <div className="progress-segments">
-            <span className="seg seg-green" style={{ width: "81%" }} />
-            <span className="seg seg-amber" style={{ width: "16%" }} />
-            <span className="seg seg-red" style={{ width: "3%" }} />
+            <span className="seg seg-green" style={{ width: `${porcentagem(disponiveis)}%` }} />
+            <span className="seg seg-amber" style={{ width: `${porcentagem(emprestados - atrasados)}%` }} />
+            <span className="seg seg-red" style={{ width: `${porcentagem(atrasados)}%` }} />
           </div>
 
           <p className="acervo-dia-note">
-            14 atrasos incluídos nos 228 empréstimos.
+            {atrasados} de {emprestados} exemplares emprestados estão em atraso.
           </p>
         </div>
       </div>
 
       {/* Banner de Alerta */}
-      <div className="vg-alert-banner">
+      {atrasados > 0 && <div className="vg-alert-banner">
         <span>
-          14 empréstimos precisam de atenção. Envie um lembrete aos leitores.
+          {atrasados === 1 ? "1 exemplar precisa de atenção." : `${atrasados} exemplares precisam de atenção.`}
         </span>
         <button
           type="button"
           className="alert-link"
-          onClick={() => navigate("/emprestimos")}
+          onClick={() => navigate("/emprestimos", { state: { aba: "Atrasados" } })}
         >
           Ver atrasados →
         </button>
       </div>
+
+      }
 
       {/* Últimas movimentações */}
       <div className="vg-table-section">
@@ -242,16 +245,17 @@ export function VisaoGeral() {
               </tr>
             </thead>
             <tbody>
-              {movimentacoesIniciais.map((item) => (
+              {recentes.length === 0 && <tr><td colSpan={4}>Nenhuma movimentação registrada.</td></tr>}
+              {recentes.map((item) => (
                 <tr key={item.id}>
                   <td>
                     <div className="book-cell">
-                      <strong>{item.livro}</strong>
-                      <span>{item.usuario}</span>
+                      <strong>{item.titulo}</strong>
+                      <span>{item.subtitulo}</span>
                     </div>
                   </td>
                   <td>{item.movimentacao}</td>
-                  <td>{item.data}</td>
+                  <td>{dataBR(new Date(item.data))}</td>
                   <td className="responsavel-cell">{item.responsavel}</td>
                 </tr>
               ))}
@@ -259,20 +263,20 @@ export function VisaoGeral() {
           </table>
 
           <div className="vg-table-footer">
-            <span>Exibindo 2 registros</span>
+            <span>Exibindo {recentes.length} de {historico.length} registros</span>
             <div className="table-pagination">
               <button
                 type="button"
-                onClick={() => setPagina((p) => Math.max(1, p - 1))}
-                disabled={pagina === 1}
+                onClick={() => setPagina(paginaAtual - 1)}
+                disabled={paginaAtual === 1}
               >
                 ‹
               </button>
-              <span className="page-number">{pagina}</span>
+              <span className="page-number">{paginaAtual}</span>
               <button
                 type="button"
-                onClick={() => setPagina((p) => p + 1)}
-                disabled
+                onClick={() => setPagina(paginaAtual + 1)}
+                disabled={paginaAtual === totalPaginas}
               >
                 ›
               </button>

@@ -154,6 +154,7 @@ export function Ajuda() {
                   <button
                     type="button"
                     className="faq-pergunta-btn"
+                    aria-expanded={estaAberto}
                     onClick={() => togglePergunta(item.id)}
                   >
                     <div className="faq-pergunta-esq">
