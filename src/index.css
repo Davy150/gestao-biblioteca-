@@ -7,3 +7,32 @@
 body {
   font-family: sans-serif;
 }
+
+.biblioteca-layout {
+  --page-gutter: 32px;
+  display: flex;
+  min-height: 100vh;
+  background: #f6f3ec;
+}
+
+.biblioteca-conteudo {
+  flex: 1;
+  min-width: 0;
+  margin-left: 250px;
+}
+
+.biblioteca-conteudo > main {
+  padding: 28px var(--page-gutter);
+  overflow-x: auto;
+}
+
+@media (max-width: 640px) {
+  .biblioteca-layout {
+    --page-gutter: 16px;
+    flex-direction: column;
+  }
+
+  .biblioteca-conteudo {
+    margin-left: 0;
+  }
+}

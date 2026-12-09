@@ -53,17 +53,11 @@ function LayoutPrincipal() {
   }
 
   return (
-    <div
-      style={{
-        display: "flex",
-        minHeight: "100vh",
-        backgroundColor: "#f6f3ec",
-      }}
-    >
+    <div className="biblioteca-layout">
       <Sidebar onSair={sair} />
-      <div style={{ flex: 1, marginLeft: "250px" }}>
+      <div className="biblioteca-conteudo">
         <Header paginaAtual={titulos[location.pathname]} />
-        <main style={{ padding: "28px 32px" }}>
+        <main>
           {erro && <p role="alert">{erro}</p>}
           <Routes>
             <Route path="/visao-geral" element={<VisaoGeral />} />
