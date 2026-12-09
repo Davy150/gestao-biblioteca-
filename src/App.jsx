@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route, useLocation, Navigate } from "react-router-dom";
+import { BrowserRouter, HashRouter, Routes, Route, useLocation, Navigate } from "react-router-dom";
 import { useState } from "react";
 import { BibliotecaProvider } from "./pages/Biblioteca";
 import { Ajuda } from "./pages/Ajuda";
@@ -75,12 +75,14 @@ function LayoutPrincipal() {
   );
 }
 
+const Router = import.meta.env.BASE_URL === "/" ? BrowserRouter : HashRouter;
+
 function App() {
   return (
     <BibliotecaProvider>
-      <BrowserRouter>
+      <Router>
         <LayoutPrincipal />
-      </BrowserRouter>
+      </Router>
     </BibliotecaProvider>
   );
 }
