@@ -156,7 +156,7 @@
   background-color: #ffffff;
   border: 1px solid #e7e5dc;
   border-radius: 14px;
-  overflow: hidden;
+  overflow-x: auto;
 }
 
 .emp-tabela {

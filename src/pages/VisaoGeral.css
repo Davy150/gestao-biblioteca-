@@ -314,7 +314,7 @@
   background-color: #ffffff;
   border: 1px solid #e8e3d9;
   border-radius: 14px;
-  overflow: hidden;
+  overflow-x: auto;
 }
 
 .vg-table {

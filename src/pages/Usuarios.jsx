@@ -1,3 +1,5 @@
+import { paginar } from "./paginar";
+import { Paginacao } from "../components/Paginacao";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useBiblioteca } from "./contextoBiblioteca";
@@ -18,6 +20,7 @@ export function Usuarios() {
 
   // Filtros da listagem
   const [abaAtiva, setAbaAtiva] = useState("Todos");
+  const [pagina, setPagina] = useState(1);
   const [busca, setBusca] = useState("");
   const [situacaoFiltro, setSituacaoFiltro] = useState("Todas");
 
@@ -652,6 +655,8 @@ export function Usuarios() {
     return bateAba && bateSituacao && bateBusca;
   });
 
+  const resultado = paginar(usuariosFiltrados, pagina);
+
   return (
     <div className="usuarios-page">
       <div className="usr-topo">
@@ -676,7 +681,7 @@ export function Usuarios() {
         <button
           type="button"
           className={`usr-aba-btn ${abaAtiva === "Todos" ? "active" : ""}`}
-          onClick={() => setAbaAtiva("Todos")}
+          onClick={() => { setAbaAtiva("Todos"); setPagina(1); }}
         >
           Todos os usuários · {totalUsuarios}
         </button>
@@ -684,7 +689,7 @@ export function Usuarios() {
         <button
           type="button"
           className={`usr-aba-btn ${abaAtiva === "Ativos" ? "active" : ""}`}
-          onClick={() => setAbaAtiva("Ativos")}
+          onClick={() => { setAbaAtiva("Ativos"); setPagina(1); }}
         >
           Ativos · {totalAtivos}
         </button>
@@ -692,7 +697,7 @@ export function Usuarios() {
         <button
           type="button"
           className={`usr-aba-btn ${abaAtiva === "Inativos" ? "active" : ""}`}
-          onClick={() => setAbaAtiva("Inativos")}
+          onClick={() => { setAbaAtiva("Inativos"); setPagina(1); }}
         >
           Inativos · {totalInativos}
         </button>
@@ -716,14 +721,14 @@ export function Usuarios() {
             type="text"
             placeholder="Buscar por nome, e-mail ou matrícula"
             value={busca}
-            onChange={(e) => setBusca(e.target.value)}
+            onChange={(e) => { setBusca(e.target.value); setPagina(1); }}
           />
         </div>
 
         <select
           className="usr-select-situacao"
           value={situacaoFiltro}
-          onChange={(e) => setSituacaoFiltro(e.target.value)}
+          onChange={(e) => { setSituacaoFiltro(e.target.value); setPagina(1); }}
         >
           <option value="Todas">Situação: Todas</option>
           <option value="Ativo">Situação: Ativo</option>
@@ -745,7 +750,7 @@ export function Usuarios() {
           </thead>
           <tbody>
             {usuariosFiltrados.length > 0 ? (
-              usuariosFiltrados.map((usuario) => (
+              resultado.itens.map((usuario) => (
                 <tr
                   key={usuario.id}
                   className="usr-linha-clicavel"
@@ -780,12 +785,8 @@ export function Usuarios() {
         </table>
 
         <div className="usr-tabela-footer">
-          <span>Exibindo {usuariosFiltrados.length} registros</span>
-          <div className="paginacao-simples">
-            <span>‹</span>
-            <strong>1</strong>
-            <span>›</span>
-          </div>
+          <span>Exibindo {resultado.itens.length} de {usuariosFiltrados.length} registros</span>
+          <Paginacao atual={resultado.atual} totalPaginas={resultado.totalPaginas} onChange={setPagina} />
         </div>
       </div>
     </div>

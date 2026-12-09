@@ -181,10 +181,9 @@ export function Ajuda() {
       {/* Banner de Suporte */}
       <div className="ajuda-suporte-banner">
         <div>
-          <strong>Ainda precisa de ajuda?</strong>
+          <strong>Onde ficam os registros?</strong>
           <span>
-            Entre em contato com o suporte técnico da Biblioteca Central pelo
-            e-mail <b>suporte@bibliotech.edu.br</b> ou ramal <b>4022</b>.
+            Os cadastros e as movimentações ficam salvos neste navegador. Para continuar de onde parou, use o mesmo navegador e perfil.
           </span>
         </div>
 

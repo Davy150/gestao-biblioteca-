@@ -74,7 +74,7 @@ export function Login({ onEntrar }) {
             </div>
             <div className="stat-item">
               <strong>{usuarios.filter((usuario) => usuario.situacao === "Ativo").length}</strong>
-              <span>leitores conectados</span>
+              <span>usuários ativos</span>
             </div>
           </div>
         </div>

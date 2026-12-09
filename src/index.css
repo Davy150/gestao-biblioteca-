@@ -36,3 +36,28 @@ body {
     margin-left: 0;
   }
 }
+
+.paginacao-simples button {
+  padding: 4px 10px;
+  border: 1px solid #d5dbd6;
+  border-radius: 6px;
+  background: #fff;
+  color: #17473a;
+  font: inherit;
+  cursor: pointer;
+}
+
+.paginacao-simples button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+@media (max-width: 760px) {
+  .biblioteca-conteudo :is(.form-grid-2, .detalhes-specs-grid, .perfil-specs-grid, .emp-prazo-grid, .devolucao-resumo-grid, .ajuda-guias-grid) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .biblioteca-conteudo :is(.acervo-abas, .usr-abas, .emp-abas, .acervo-busca-row, .usr-busca-row, .emp-busca-row, .hist-filtros-row, .detalhes-acoes, .perfil-acoes, .emp-form-footer, .emp-footer-right, .devolucao-actions, .vg-top-header, .ajuda-suporte-banner) {
+    flex-wrap: wrap;
+  }
+}

@@ -1,3 +1,5 @@
+import { paginar } from "./paginar";
+import { Paginacao } from "../components/Paginacao";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useBiblioteca } from "./contextoBiblioteca";
@@ -14,6 +16,7 @@ export function Acervo() {
 
   // Filtros da listagem
   const [abaAtiva, setAbaAtiva] = useState("Todos");
+  const [pagina, setPagina] = useState(1);
   const [busca, setBusca] = useState("");
   const [categoriaFiltro, setCategoriaFiltro] = useState("Todas");
 
@@ -571,6 +574,8 @@ export function Acervo() {
     return bateAba && bateCategoria && bateBusca;
   });
 
+  const resultado = paginar(livrosFiltrados, pagina);
+
   return (
     <div className="acervo-page">
       <div className="acervo-topo">
@@ -591,7 +596,7 @@ export function Acervo() {
         <button
           type="button"
           className={`acervo-aba-btn ${abaAtiva === "Todos" ? "active" : ""}`}
-          onClick={() => setAbaAtiva("Todos")}
+          onClick={() => { setAbaAtiva("Todos"); setPagina(1); }}
         >
           Todos os livros · {totalLivros}
         </button>
@@ -601,7 +606,7 @@ export function Acervo() {
           className={`acervo-aba-btn ${
             abaAtiva === "Disponíveis" ? "active" : ""
           }`}
-          onClick={() => setAbaAtiva("Disponíveis")}
+          onClick={() => { setAbaAtiva("Disponíveis"); setPagina(1); }}
         >
           Disponíveis · {totalDisponiveis}
         </button>
@@ -611,7 +616,7 @@ export function Acervo() {
           className={`acervo-aba-btn ${
             abaAtiva === "Emprestados" ? "active" : ""
           }`}
-          onClick={() => setAbaAtiva("Emprestados")}
+          onClick={() => { setAbaAtiva("Emprestados"); setPagina(1); }}
         >
           Emprestados · {totalEmprestados}
         </button>
@@ -635,14 +640,14 @@ export function Acervo() {
             type="text"
             placeholder="Buscar por título, autor ou ISBN"
             value={busca}
-            onChange={(e) => setBusca(e.target.value)}
+            onChange={(e) => { setBusca(e.target.value); setPagina(1); }}
           />
         </div>
 
         <select
           className="acervo-select-categoria"
           value={categoriaFiltro}
-          onChange={(e) => setCategoriaFiltro(e.target.value)}
+          onChange={(e) => { setCategoriaFiltro(e.target.value); setPagina(1); }}
         >
           {categoriasUnicas.map((cat) => (
             <option key={cat} value={cat}>
@@ -655,6 +660,7 @@ export function Acervo() {
           type="button"
           className="btn-secundario"
           onClick={() => {
+            setPagina(1);
             setBusca("");
             setCategoriaFiltro("Todas");
             setAbaAtiva("Todos");
@@ -679,7 +685,7 @@ export function Acervo() {
           </thead>
           <tbody>
             {livrosFiltrados.length > 0 ? (
-              livrosFiltrados.map((livro) => {
+              resultado.itens.map((livro) => {
                 const ehDisponivel = livro.status === "Disponível";
                 return (
                   <tr
@@ -723,12 +729,8 @@ export function Acervo() {
         </table>
 
         <div className="acervo-tabela-footer">
-          <span>Exibindo {livrosFiltrados.length} registros</span>
-          <div className="paginacao-simples">
-            <span>‹</span>
-            <strong>1</strong>
-            <span>›</span>
-          </div>
+          <span>Exibindo {resultado.itens.length} de {livrosFiltrados.length} registros</span>
+          <Paginacao atual={resultado.atual} totalPaginas={resultado.totalPaginas} onChange={setPagina} />
         </div>
       </div>
 

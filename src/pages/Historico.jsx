@@ -1,9 +1,9 @@
+import { paginar } from "./paginar";
+import { Paginacao } from "../components/Paginacao";
 import { useState } from "react";
 import { useBiblioteca } from "./contextoBiblioteca";
 import { adicionarDias, converterDataBR, dataBR } from "./datas";
 import "./Historico.css";
-
-const itensPorPagina = 10;
 
 export function Historico() {
   const { historico, dataAtual } = useBiblioteca();
@@ -30,10 +30,7 @@ export function Historico() {
     return bateTipo && batePeriodo && bateBusca;
   });
 
-  const totalPaginas = Math.max(1, Math.ceil(registrosFiltrados.length / itensPorPagina));
-  const paginaAtual = Math.min(pagina, totalPaginas);
-  const inicio = (paginaAtual - 1) * itensPorPagina;
-  const registrosDaPagina = registrosFiltrados.slice(inicio, inicio + itensPorPagina);
+  const resultado = paginar(registrosFiltrados, pagina);
 
   return (
     <div className="historico-page">
@@ -102,7 +99,7 @@ export function Historico() {
           </thead>
           <tbody>
             {registrosFiltrados.length > 0 ? (
-              registrosDaPagina.map((item) => (
+              resultado.itens.map((item) => (
                 <tr key={item.id}>
                   <td>
                     <strong className="td-hist-titulo">{item.titulo}</strong>
@@ -125,12 +122,8 @@ export function Historico() {
         </table>
 
         <div className="hist-tabela-footer">
-          <span>Exibindo {registrosDaPagina.length} de {registrosFiltrados.length} registros</span>
-          <div className="paginacao-simples">
-            <button type="button" aria-label="Página anterior" disabled={paginaAtual === 1} onClick={() => setPagina(paginaAtual - 1)}>‹</button>
-            <strong>{paginaAtual}</strong>
-            <button type="button" aria-label="Próxima página" disabled={paginaAtual === totalPaginas} onClick={() => setPagina(paginaAtual + 1)}>›</button>
-          </div>
+          <span>Exibindo {resultado.itens.length} de {registrosFiltrados.length} registros</span>
+          <Paginacao atual={resultado.atual} totalPaginas={resultado.totalPaginas} onChange={setPagina} />
         </div>
       </div>
     </div>

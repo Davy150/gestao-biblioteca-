@@ -1,3 +1,5 @@
+import { paginar } from "./paginar";
+import { Paginacao } from "../components/Paginacao";
 import { useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useBiblioteca } from "./contextoBiblioteca";
@@ -14,6 +16,7 @@ export function Emprestimos() {
   const devolucaoInicial = registros.find((item) => item.registroId === state?.devolucao && item.situacao !== "Devolvido");
 
   const [abaAtiva, setAbaAtiva] = useState(state?.aba || "Ativos");
+  const [pagina, setPagina] = useState(1);
   const [busca, setBusca] = useState("");
   const [ordenacao, setOrdenacao] = useState("Vencimento");
   const [tela, setTela] = useState(devolucaoInicial ? "devolucao" : state?.novo ? "novo" : "lista");
@@ -48,6 +51,13 @@ export function Emprestimos() {
     const leitor = leitores.find((item) => item.id === usuarioSelecionado);
     if (!livro || !leitor) {
       setErro("Selecione um exemplar disponível e um usuário ativo com menos de 3 empréstimos.");
+      return;
+    }
+
+    const conflito = registros.some((item) => item.id === livro.id &&
+      converterDataBR(item.dataDevolucao) > retirada);
+    if (conflito) {
+      setErro("A retirada deve ser na data da última devolução deste exemplar ou depois dela.");
       return;
     }
 
@@ -467,6 +477,8 @@ export function Emprestimos() {
         (converterDataBR(b.devolucaoPrevista)?.getTime() ?? Infinity);
     });
 
+  const resultado = paginar(listaFiltrada, pagina);
+
   return (
     <div className="emprestimos-page">
       <div className="emp-topo">
@@ -476,7 +488,7 @@ export function Emprestimos() {
           </h1>
           <p className="emp-subtitle">
             {ehAtrasados
-              ? `${totalAtrasados} leitores precisam de um lembrete. Acompanhe e registre as devoluções.`
+              ? `Acompanhe os prazos vencidos e registre as devoluções.`
               : "Acompanhe retiradas, prazos e devoluções em um só lugar."}
           </p>
         </div>
@@ -497,21 +509,21 @@ export function Emprestimos() {
             <button
               type="button"
               className="emp-aba-btn active"
-              onClick={() => setAbaAtiva("Atrasados")}
+              onClick={() => { setAbaAtiva("Atrasados"); setPagina(1); }}
             >
               Atrasados · {totalAtrasados}
             </button>
             <button
               type="button"
               className="emp-aba-btn"
-              onClick={() => setAbaAtiva("Ativos")}
+              onClick={() => { setAbaAtiva("Ativos"); setPagina(1); }}
             >
               Todos · {totalAtivos}
             </button>
             <button
               type="button"
               className="emp-aba-btn"
-              onClick={() => setAbaAtiva("Devolvidos")}
+              onClick={() => { setAbaAtiva("Devolvidos"); setPagina(1); }}
             >
               Devolvidos
             </button>
@@ -521,7 +533,7 @@ export function Emprestimos() {
             <button
               type="button"
               className={`emp-aba-btn ${abaAtiva === "Ativos" ? "active" : ""}`}
-              onClick={() => setAbaAtiva("Ativos")}
+              onClick={() => { setAbaAtiva("Ativos"); setPagina(1); }}
             >
               Ativos · {totalAtivos}
             </button>
@@ -530,7 +542,7 @@ export function Emprestimos() {
               className={`emp-aba-btn ${
                 abaAtiva === "Atrasados" ? "active" : ""
               }`}
-              onClick={() => setAbaAtiva("Atrasados")}
+              onClick={() => { setAbaAtiva("Atrasados"); setPagina(1); }}
             >
               Atrasados · {totalAtrasados}
             </button>
@@ -539,7 +551,7 @@ export function Emprestimos() {
               className={`emp-aba-btn ${
                 abaAtiva === "Devolvidos" ? "active" : ""
               }`}
-              onClick={() => setAbaAtiva("Devolvidos")}
+              onClick={() => { setAbaAtiva("Devolvidos"); setPagina(1); }}
             >
               Devolvidos
             </button>
@@ -565,14 +577,14 @@ export function Emprestimos() {
             type="text"
             placeholder="Buscar por livro, leitor ou matrícula"
             value={busca}
-            onChange={(e) => setBusca(e.target.value)}
+            onChange={(e) => { setBusca(e.target.value); setPagina(1); }}
           />
         </div>
 
         <select
           className="emp-select-vencimento"
           value={ordenacao}
-          onChange={(e) => setOrdenacao(e.target.value)}
+          onChange={(e) => { setOrdenacao(e.target.value); setPagina(1); }}
         >
           <option value="Vencimento">Vencimento</option>
           <option value="Mais recentes">Mais recentes</option>
@@ -594,7 +606,7 @@ export function Emprestimos() {
           </thead>
           <tbody>
             {listaFiltrada.length > 0 ? (
-              listaFiltrada.map((item) => {
+              resultado.itens.map((item) => {
                 const badgeClass =
                   item.situacao === "Em atraso"
                     ? "badge-atraso"
@@ -642,12 +654,8 @@ export function Emprestimos() {
         </table>
 
         <div className="emp-tabela-footer">
-          <span>Exibindo {listaFiltrada.length} registros</span>
-          <div className="paginacao-simples">
-            <span>‹</span>
-            <strong>1</strong>
-            <span>›</span>
-          </div>
+          <span>Exibindo {resultado.itens.length} de {listaFiltrada.length} registros</span>
+          <Paginacao atual={resultado.atual} totalPaginas={resultado.totalPaginas} onChange={setPagina} />
         </div>
       </div>
 
