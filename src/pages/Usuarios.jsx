@@ -1,110 +1,19 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { useBiblioteca } from "./Biblioteca";
+import { useBiblioteca } from "./contextoBiblioteca";
+import { mascaraCPF, mascaraData, mascaraTelefone } from "./mascaras";
+import { converterDataBR, dataBR } from "./datas";
 import "./Usuarios.css";
-
-const usuariosPadrao = [
-  {
-    id: "USR-0843",
-    nome: "Gabriel Rocha",
-    email: "gabriel.rocha@email.com",
-    telefone: "(11) 98872-4310",
-    cpf: "***.482.***-**",
-    perfil: "Leitor",
-    situacao: "Ativo",
-    dataCadastro: "18/06/2025",
-    emprestimosAtivos: 0,
-    emprestimosTexto: "Nenhum",
-  },
-  {
-    id: "USR-0042",
-    nome: "Mariana Costa",
-    email: "mariana.costa@email.com",
-    telefone: "(11) 98872-4310",
-    cpf: "***.482.***-**",
-    perfil: "Leitor",
-    situacao: "Ativo",
-    dataCadastro: "18/06/2025",
-    emprestimosAtivos: 2,
-    emprestimosTexto: "2 ativos",
-  },
-  {
-    id: "USR-0031",
-    nome: "João Pedro Lima",
-    email: "joao.lima@email.com",
-    telefone: "(11) 97412-8890",
-    cpf: "***.915.***-**",
-    perfil: "Leitor",
-    situacao: "Ativo",
-    dataCadastro: "12/05/2025",
-    emprestimosAtivos: 1,
-    emprestimosTexto: "1 em atraso",
-  },
-  {
-    id: "USR-0018",
-    nome: "Ana Beatriz Santos",
-    email: "ana.santos@email.com",
-    telefone: "(11) 99123-4455",
-    cpf: "***.304.***-**",
-    perfil: "Leitor",
-    situacao: "Ativo",
-    dataCadastro: "03/04/2025",
-    emprestimosAtivos: 0,
-    emprestimosTexto: "Nenhum",
-  },
-  {
-    id: "USR-0027",
-    nome: "Rafael Almeida",
-    email: "rafael.almeida@email.com",
-    telefone: "(11) 96543-2109",
-    cpf: "***.771.***-**",
-    perfil: "Professor",
-    situacao: "Ativo",
-    dataCadastro: "20/03/2025",
-    emprestimosAtivos: 1,
-    emprestimosTexto: "1 ativo",
-  },
-  {
-    id: "USR-0064",
-    nome: "Camila Oliveira",
-    email: "camila.oliveira@email.com",
-    telefone: "(11) 95544-3322",
-    cpf: "***.619.***-**",
-    perfil: "Leitor",
-    situacao: "Inativo",
-    dataCadastro: "10/01/2025",
-    emprestimosAtivos: 0,
-    emprestimosTexto: "Nenhum",
-  },
-];
-
-function formatarTelefone(valor) {
-  const nums = valor.replace(/\D/g, "").slice(0, 11);
-  if (nums.length <= 2) return nums;
-  if (nums.length <= 7) return `(${nums.slice(0, 2)}) ${nums.slice(2)}`;
-  return `(${nums.slice(0, 2)}) ${nums.slice(2, 7)}-${nums.slice(7)}`;
-}
-
-function formatarData(valor) {
-  const nums = valor.replace(/\D/g, "").slice(0, 8);
-  if (nums.length <= 2) return nums;
-  if (nums.length <= 4) return `${nums.slice(0, 2)}/${nums.slice(2)}`;
-  return `${nums.slice(0, 2)}/${nums.slice(2, 4)}/${nums.slice(4)}`;
-}
 
 export function Usuarios() {
   const navigate = useNavigate();
-  const biblioteca = useBiblioteca?.() || {};
-
-  const [usuarios, setUsuarios] = useState(
-    biblioteca.usuarios && biblioteca.usuarios.length > 0
-      ? biblioteca.usuarios
-      : usuariosPadrao,
-  );
+  const { usuarios, emprestimos, salvarCadastro } = useBiblioteca();
+  const matriculas = [...usuarios.map((usuario) => usuario.id), ...emprestimos.map((item) => item.matricula)];
 
   // Telas: 'lista' | 'perfil' | 'formulario' | 'sucesso-salvo' | 'confirmar-exclusao' | 'exclusao-bloqueada' | 'sucesso-excluido'
   const [tela, setTela] = useState("lista");
-  const [usuarioSelecionado, setUsuarioSelecionado] = useState(null);
+  const [registroSelecionado, setUsuarioSelecionado] = useState(null);
+  const usuarioSelecionado = usuarios.find((usuario) => usuario.id === registroSelecionado?.id) || registroSelecionado;
   const [modoEdicao, setModoEdicao] = useState(false);
 
   // Filtros da listagem
@@ -120,8 +29,13 @@ export function Usuarios() {
   const [matricula, setMatricula] = useState("");
   const [perfil, setPerfil] = useState("Leitor");
   const [situacao, setSituacao] = useState("Ativo");
-  const [dataCadastro, setDataCadastro] = useState("18/06/2025");
+  const [dataCadastro, setDataCadastro] = useState(dataBR());
   const [erros, setErros] = useState({ nome: false, email: false });
+
+  const [erroCadastro, setErroCadastro] = useState("");
+  const podeEmprestar = usuarioSelecionado?.situacao === "Ativo" && usuarioSelecionado.emprestimosAtivos < 3;
+
+  const abrirEmprestimo = () => navigate("/emprestimos", { state: { novo: true, usuarioId: usuarioSelecionado.id } });
 
   const abrirPerfil = (usuario) => {
     setUsuarioSelecionado(usuario);
@@ -135,13 +49,13 @@ export function Usuarios() {
     setEmail("");
     setTelefone("");
     setCpf("");
-    setMatricula(
-      `USR-${String(Math.floor(100 + Math.random() * 899)).padStart(4, "0")}`,
-    );
+    const maiorMatricula = Math.max(0, ...matriculas.map((id) => Number(/^USR-(\d+)$/i.exec(id)?.[1]) || 0));
+    setMatricula(`USR-${String(maiorMatricula + 1).padStart(4, "0")}`);
     setPerfil("Leitor");
     setSituacao("Ativo");
-    setDataCadastro("18/06/2025");
+    setDataCadastro(dataBR());
     setErros({ nome: false, email: false });
+    setErroCadastro("");
     setTela("formulario");
   };
 
@@ -151,12 +65,13 @@ export function Usuarios() {
     setNome(usuario.nome || "");
     setEmail(usuario.email || "");
     setTelefone(usuario.telefone || "");
-    setCpf(usuario.cpf || "***.482.***-**");
+    setCpf(usuario.cpf || "");
     setMatricula(usuario.id || "");
     setPerfil(usuario.perfil || "Leitor");
     setSituacao(usuario.situacao || "Ativo");
-    setDataCadastro(usuario.dataCadastro || "18/06/2025");
+    setDataCadastro(usuario.dataCadastro || dataBR());
     setErros({ nome: false, email: false });
+    setErroCadastro("");
     setTela("formulario");
   };
 
@@ -172,40 +87,29 @@ export function Usuarios() {
       return;
     }
 
-    const dadosUsuario = {
-      id: matricula.trim() || `USR-${Math.floor(1000 + Math.random() * 9000)}`,
-      nome: nome.trim(),
-      email: email.trim(),
-      telefone: telefone.trim() || "(11) 98872-4310",
-      cpf: cpf.trim() || "***.482.***-**",
-      perfil,
-      situacao,
-      dataCadastro: dataCadastro.trim() || "18/06/2025",
-      emprestimosAtivos:
-        modoEdicao && usuarioSelecionado
-          ? usuarioSelecionado.emprestimosAtivos
-          : 0,
-      emprestimosTexto:
-        modoEdicao && usuarioSelecionado
-          ? usuarioSelecionado.emprestimosTexto
-          : "Nenhum",
-    };
-
-    if (modoEdicao && usuarioSelecionado) {
-      if (typeof biblioteca.editarUsuario === "function") {
-        biblioteca.editarUsuario(usuarioSelecionado.id, dadosUsuario);
-      }
-      setUsuarios((prev) =>
-        prev.map((u) => (u.id === usuarioSelecionado.id ? dadosUsuario : u)),
-      );
-      setUsuarioSelecionado(dadosUsuario);
-    } else {
-      if (typeof biblioteca.adicionarUsuario === "function") {
-        biblioteca.adicionarUsuario(dadosUsuario);
-      }
-      setUsuarios((prev) => [dadosUsuario, ...prev]);
+    const id = matricula.trim().toUpperCase();
+    if (!id || (!modoEdicao && matriculas.some((matricula) => matricula.toUpperCase() === id))) {
+      setErroCadastro("Informe uma matrícula que ainda não esteja em uso.");
+      return;
+    }
+    if (!converterDataBR(dataCadastro)) {
+      setErroCadastro("Informe uma data de cadastro válida.");
+      return;
     }
 
+    const dadosUsuario = {
+      id: modoEdicao ? usuarioSelecionado.id : id,
+      nome: nome.trim(),
+      email: email.trim(),
+      telefone: telefone.trim(),
+      cpf: cpf.trim(),
+      perfil,
+      situacao,
+      dataCadastro,
+    };
+
+    if (!salvarCadastro("usuarios", dadosUsuario, modoEdicao ? "Cadastro atualizado" : "Usuário cadastrado")) return;
+    setUsuarioSelecionado(dadosUsuario);
     setTela("sucesso-salvo");
   };
 
@@ -219,18 +123,14 @@ export function Usuarios() {
   };
 
   const confirmarExclusao = () => {
-    if (!usuarioSelecionado) return;
-
-    if (typeof biblioteca.removerUsuario === "function") {
-      biblioteca.removerUsuario(usuarioSelecionado.id);
-    }
-
-    setUsuarios((prev) => prev.filter((u) => u.id !== usuarioSelecionado.id));
+    if (!usuarioSelecionado || usuarioSelecionado.emprestimosAtivos > 0) return;
+    if (!salvarCadastro("usuarios", usuarioSelecionado, "Usuário excluído")) return;
     setTela("sucesso-excluido");
   };
 
   // 1. TELA: PERFIL DO USUÁRIO
   if (tela === "perfil" && usuarioSelecionado) {
+    const vinculados = emprestimos.filter((item) => item.matricula === usuarioSelecionado.id);
     return (
       <div className="usuarios-page">
         <div>
@@ -277,19 +177,19 @@ export function Usuarios() {
             <div className="spec-item">
               <span className="spec-label">Telefone</span>
               <strong className="spec-valor">
-                {usuarioSelecionado.telefone}
+                {usuarioSelecionado.telefone || "—"}
               </strong>
             </div>
 
             <div className="spec-item">
               <span className="spec-label">CPF</span>
-              <strong className="spec-valor">{usuarioSelecionado.cpf}</strong>
+              <strong className="spec-valor">{usuarioSelecionado.cpf ? usuarioSelecionado.cpf.replace(/^\d{3}\.(\d{3})\.\d{3}-\d{2}$/, "***.$1.***-**") : "—"}</strong>
             </div>
 
             <div className="spec-item">
               <span className="spec-label">Perfil / Cadastro</span>
               <strong className="spec-valor">
-                {usuarioSelecionado.perfil} · {usuarioSelecionado.dataCadastro}
+                {usuarioSelecionado.perfil} · {usuarioSelecionado.dataCadastro || "—"}
               </strong>
             </div>
           </div>
@@ -299,7 +199,24 @@ export function Usuarios() {
             <strong>{usuarioSelecionado.emprestimosTexto}</strong>
           </p>
 
+          {vinculados.length > 0 && (
+            <div className="usr-tabela-card">
+              <table className="usr-tabela" aria-label="Empréstimos do leitor">
+                <thead><tr><th>Livro</th><th>Retirada</th><th>Prazo</th><th>Situação</th></tr></thead>
+                <tbody>
+                  {vinculados.map((item) => (
+                    <tr key={item.registroId}>
+                      <td>{item.livro}</td><td>{item.retirada}</td><td>{item.devolucaoPrevista}</td>
+                      <td>{item.dataDevolucao ? `Devolvido em ${item.dataDevolucao}` : item.situacao}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+
           <div className="perfil-acoes">
+            {podeEmprestar && <button type="button" className="btn-secundario" onClick={abrirEmprestimo}>Registrar empréstimo</button>}
             <button
               type="button"
               className="btn-primario"
@@ -345,6 +262,7 @@ export function Usuarios() {
         </div>
 
         <form onSubmit={handleSalvarUsuario} noValidate>
+          {erroCadastro && <p role="alert">{erroCadastro}</p>}
           <div className="usr-card">
             <h2 className="form-secao-titulo">Identificação e contato</h2>
             <p className="form-secao-aviso">
@@ -403,7 +321,7 @@ export function Usuarios() {
                   placeholder="(11) 98872-4310"
                   value={telefone}
                   onChange={(e) =>
-                    setTelefone(formatarTelefone(e.target.value))
+                    setTelefone(mascaraTelefone(e.target.value))
                   }
                 />
                 <span className="campo-ajuda">Inclua o DDD.</span>
@@ -416,11 +334,11 @@ export function Usuarios() {
                   type="text"
                   placeholder="***.482.***-**"
                   value={cpf}
-                  onChange={(e) => setCpf(e.target.value)}
+                  onChange={(e) => setCpf(mascaraCPF(e.target.value))}
                   disabled={modoEdicao}
                 />
                 <span className="campo-ajuda">
-                  Identificação protegida após o cadastro.
+                  Use dados fictícios nesta demonstração.
                 </span>
               </div>
 
@@ -469,7 +387,7 @@ export function Usuarios() {
                   type="text"
                   value={dataCadastro}
                   onChange={(e) =>
-                    setDataCadastro(formatarData(e.target.value))
+                    setDataCadastro(mascaraData(e.target.value))
                   }
                 />
               </div>
@@ -525,6 +443,7 @@ export function Usuarios() {
           </p>
 
           <div className="sucesso-acoes-coluna">
+            {podeEmprestar && <button type="button" className="btn-secundario" onClick={abrirEmprestimo}>Registrar empréstimo</button>}
             <button
               type="button"
               className="btn-primario"
@@ -724,10 +643,10 @@ export function Usuarios() {
     const bateSituacao =
       situacaoFiltro === "Todas" || u.situacao === situacaoFiltro;
 
-    const termo = busca.toLowerCase();
+    const termo = busca.trim().toLowerCase();
     const bateBusca =
       u.nome.toLowerCase().includes(termo) ||
-      u.email.toLowerCase().includes(termo) ||
+      (u.email || "").toLowerCase().includes(termo) ||
       u.id.toLowerCase().includes(termo);
 
     return bateAba && bateSituacao && bateBusca;

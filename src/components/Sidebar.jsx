@@ -1,7 +1,10 @@
 import { NavLink } from "react-router-dom";
+import { useBiblioteca } from "../pages/contextoBiblioteca";
 import "./Sidebar.css";
 
-export function Sidebar() {
+export function Sidebar({ onSair }) {
+  const { notificacoes } = useBiblioteca();
+  const naoLidas = notificacoes.filter((item) => !item.lida).length;
   return (
     <aside className="sidebar">
       <div className="sidebar-top">
@@ -152,7 +155,7 @@ export function Sidebar() {
               <path d="M13.73 21a2 2 0 0 1-3.46 0" />
             </svg>
             <span>Notificações</span>
-            <span className="badge">3</span>
+            {naoLidas > 0 && <span className="badge">{naoLidas}</span>}
           </NavLink>
         </nav>
       </div>
@@ -179,7 +182,7 @@ export function Sidebar() {
           <span>Central de ajuda</span>
         </NavLink>
 
-        <NavLink to="/" className="nav-item">
+        <NavLink to="/" className="nav-item" onClick={onSair}>
           <svg
             width="16"
             height="16"
