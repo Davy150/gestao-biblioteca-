@@ -1,16 +1,37 @@
-# React + Vite
+# BiblioTech — Sistema de Gestão de Biblioteca
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+O BiblioTech acompanha o trabalho no balcão de uma biblioteca. Cada exemplar tem um código próprio. Com ele, a bibliotecária consegue consultar se o livro está na estante, quem o retirou e qual é a data prevista para devolução.
 
-Currently, two official plugins are available:
+**[Abrir o BiblioTech no navegador](https://gestao-biblioteca.onrender.com/)**
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+Na tela inicial, clique em **Entrar na biblioteca** com os dados de demonstração já preenchidos. O acervo já contém livros para explorar.
 
-## React Compiler
+## Experimente um empréstimo
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+1. Em **Acervo**, abra a aba **Disponíveis** e escolha um exemplar. Anote o código para encontrá-lo depois. Para incluir um livro seu, use **+ Novo livro**.
+2. Em **Usuários**, clique em **+ Novo usuário** e cadastre um leitor de exemplo. Depois de salvar, clique em **Registrar empréstimo**. O formulário já abre com esse leitor selecionado.
+3. Escolha o exemplar, confira a data de retirada e o prazo de devolução e confirme. Pesquise o código no **Acervo** para ver o status **Emprestado**. Na ficha do leitor, você também encontra o livro e o prazo.
+4. Em **Empréstimos**, localize a retirada e clique em **Registrar devolução**. Ao confirmar a entrega, o exemplar volta a ficar **Disponível**. Abra o **Histórico** para consultar as duas movimentações.
 
-## Expanding the Oxlint configuration
+## O que mais dá para consultar
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+- **Acervo** permite pesquisar por título, autor, ISBN ou código do exemplar e filtrar por disponibilidade.
+- **Visão geral** mostra quantos exemplares estão disponíveis, emprestados e em atraso, além da movimentação dos últimos sete dias.
+- **Notificações** reúne avisos de devoluções previstas para hoje, empréstimos em atraso e novos leitores. Marcar um aviso como lido atualiza o contador do menu.
+
+## Onde os dados ficam
+
+Esta versão usa o armazenamento local do navegador (`localStorage`). Os registros continuam disponíveis ao recarregar a página. Cada navegador mantém seu próprio acervo, e limpar os dados do site remove as alterações feitas nele. Para testar o cadastro, use um nome fictício e um endereço de exemplo, como `leitor@example.com`.
+
+## Como rodar no computador
+
+O projeto usa React, React Router e Vite. Com Git e Node.js 24 instalados, execute no terminal:
+
+```sh
+git clone https://github.com/Davy150/gestao-biblioteca-.git
+cd gestao-biblioteca-
+npm ci
+npm run dev
+```
+
+No VS Code, abra a pasta `gestao-biblioteca-`. Para acessar o sistema, abra o endereço indicado por **Local** no terminal. No PowerShell do Windows, os comandos equivalentes são `npm.cmd ci` e `npm.cmd run dev`.
